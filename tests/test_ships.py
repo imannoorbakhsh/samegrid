@@ -55,3 +55,24 @@ def test_month_design_matches_weekdays(monkeypatch):
     assert kinds[:28] == kinds[28:]
     assert (days[0], days[27], days[28], days[55]) == (
         "2020-06-03", "2020-06-30", "2020-07-01", "2020-07-28")
+
+
+def test_block_splits_use_matched_whole_weeks(monkeypatch):
+    scripts = Path(__file__).parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    mod = runpy.run_path(str(scripts / "ships_blocks.py"))
+    ends = {name: (a[0], a[-1], b[0], b[-1]) for name, (a, b) in mod["SPLITS"].items()}
+    assert ends == {
+        "June vs July": ("2020-06-03", "2020-06-30", "2020-07-01", "2020-07-28"),
+        "Within June": ("2020-06-03", "2020-06-16", "2020-06-17", "2020-06-30"),
+        "Within July": ("2020-07-01", "2020-07-14", "2020-07-15", "2020-07-28"),
+    }
+    for a, b in mod["SPLITS"].values():
+        assert len(a) == len(b) and not set(a) & set(b)
+        for week in range(0, len(a), 7):
+            for side in (a, b):
+                kinds = [date.fromisoformat(d).weekday() for d in side[week:week + 7]]
+                assert kinds == [2, 3, 4, 5, 6, 0, 1]
+    assert mod["lowest_p"](6) == pytest.approx(1 / 3)  # 2 vs 2 weeks
+    assert mod["lowest_p"](70) == pytest.approx(1 / 35)  # 4 vs 4 weeks
+    assert mod["lowest_p"](70**7) == 1 / 10000  # limited by the number of shuffles

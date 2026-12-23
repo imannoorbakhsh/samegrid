@@ -93,6 +93,8 @@ New routes started in Kattegat on 1 July 2020. Days were shuffled within weekday
 | Within July: 1-14 July vs 15-28 July | 0.046 | 0.0152 (0.0001) | 0.3385 (0.3333) |
 <!-- end -->
 
+Both within-month splits fall below 0.05 with no route change, so the day-level p-values are too optimistic.
+
 The June to July difference is larger than the differences within June and within July. This does not prove that the new routes caused it.
 
 A [two-day map](figures/ships.png) is an illustration only, with no p-value.

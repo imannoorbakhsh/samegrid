@@ -13,13 +13,13 @@ Are two density maps really different, or did you count the same patient 500 tim
 | ships_shift4 | 300 | 100.0% | 99.7% (98.1% to 99.9%) |
 <!-- end -->
 
-In the two `null` rows nothing changed, so a good test should alarm about 5% of the time. The other rows have a real change, so more alarms are better there. The naive test alarms almost every time in every row, which makes it useless.
+All of this data is simulated. In the two `null` rows nothing changed, so a good test should alarm about 5% of the time. The other rows have a real change, so more alarms are better there. The naive test alarms almost every time in every row, which makes it useless.
 
 ![False alarms](figures/false_alarms.png)
 
 ## The mistake
 
-One ship sends thousands of positions and one patient gives thousands of cells. Points from the same source are alike, so a test that treats them as independent finds differences that are not there.
+One ship can send thousands of positions and one patient can give thousands of cells. Points from the same source are alike, so a test that treats them as independent finds differences that are not there.
 
 | | Ships | Cells |
 |---|---|---|
@@ -32,7 +32,7 @@ samegrid shuffles whole days or whole patients. [Squair et al. 2021](https://doi
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/).
+You need Linux or WSL and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/imannoorbakhsh/samegrid
@@ -77,7 +77,7 @@ apptainer build samegrid.sif Apptainer.def
 sbatch hpc/run_roihu.sbatch
 ```
 
-Put your own project in the `--account` line first. I ran the batch script on a single-node Slurm in a container, without the account line, and it gave the table above. It has not been run on Roihu.
+Put your own project in the `--account` line first. The batch script was tested on a single-node Slurm in a container, without the account line, and gave the table above. It has not been run on Roihu.
 
 ## Real ships
 
@@ -91,6 +91,7 @@ The source is AIS data from the Danish Maritime Authority. Ship numbers were rep
 
 - The cells are simulated. I am not a bioinformatician.
 - All patients must share one embedding. Batch effects between patients are not handled.
+- Points are pooled within a group, so a patient with more cells counts for more.
 - It says that two groups differ. It does not say why.
 - It needs enough samples. With 3 against 3, p cannot go below about 0.1.
 - It is a small teaching tool and does not replace established single-cell packages.

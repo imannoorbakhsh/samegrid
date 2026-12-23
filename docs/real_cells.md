@@ -2,6 +2,8 @@
 
 This file was committed before either test was run. Before writing it, only the column names, the pooled range of the coordinates and the number of cells per patient, condition and doublet call had been looked at.
 
+*Correction, 23 December 2026: the pooled number of cells per cell type and cluster and one example row had been looked at too. Nothing else in this file has changed.*
+
 ## Data
 
 GEO series [GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583), batch 2, from Kang et al. 2018, [doi:10.1038/nbt.4042](https://doi.org/10.1038/nbt.4042). Blood cells from 8 lupus patients, each measured as control and after 6 hours with interferon beta.

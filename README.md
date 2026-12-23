@@ -9,11 +9,11 @@ Are two density maps really different, or did you count the same patient 500 tim
 | Control only, 35 splits of 4 vs 4 patients | 35 of 35 alarm | 1 of 35 alarm | 0.0286 |
 <!-- end -->
 
-These are real blood cells from 8 lupus patients ([Kang et al. 2018](https://doi.org/10.1038/nbt.4042), GEO GSE96583). In the second row all cells are untreated, so a good test should rarely alarm. The naive test, which shuffles cells, alarms on every split. samegrid shuffles patients. Its 1 alarm in 35 is fixed by arithmetic and is not evidence that it works. The simulations below test that.
+These are real blood cells from 8 lupus patients ([Kang et al. 2018](https://doi.org/10.1038/nbt.4042), GEO GSE96583). An alarm is p at or below 0.05. In the second row all cells are untreated, so a good test should rarely alarm. The naive test shuffles cells and alarms on every split. samegrid shuffles patients. Its 1 alarm in 35 is fixed by arithmetic and is not evidence that it works. The simulations below test that.
 
 ![Real cells](figures/real_cells.png)
 
-Control and stimulated cells were loaded separately, so the first row cannot tell the stimulus from a loading effect. The design was [written down](docs/real_cells.md) before the tests were run.
+The two conditions were loaded separately, so the first row cannot tell the stimulus from a loading effect. The design was [written down](docs/real_cells.md) before the tests were run.
 
 ## Simulations
 
@@ -30,7 +30,7 @@ Control and stimulated cells were loaded separately, so the first row cannot tel
 
 null = nothing changed. 15pct and 30pct = share of cells moved to one cell type. shift2 and shift4 = one lane moved by 2 or 4 grid cells.
 
-With no change, a good test should alarm about 5% of the time. With a real change, more alarms are better.
+With no change, a good test should alarm about 5% of the time. With a real change, more alarms are better. samegrid misses many of the small changes.
 
 ![False alarms](figures/false_alarms.png)
 
@@ -49,7 +49,7 @@ uv sync
 uv run just demo
 ```
 
-The demo takes under a minute. It uses made-up data and counts how often each test alarms. To make the full simulation table:
+The demo uses made-up data and takes under a minute. To make the full simulation table:
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -59,7 +59,7 @@ uv run python -m samegrid.summarise
 
 Add `--scale 0.02` to the first Python command for a quick check.
 
-To rebuild the simulation table, figures and real-cell result, and compare the numbers with the published ones:
+To rebuild the simulations and the real-cell result and check them against the published numbers:
 
 ```bash
 uv run --group workflow snakemake --cores 4
@@ -80,9 +80,9 @@ blocks, is_b, stratum = from_anndata(
 print(compare(blocks, is_b, sigma=2.0, stratum=stratum)["p"])
 ```
 
-Use `stratum_key` when the same patients are in both groups. Choose `bounds` and `sigma` before you compare the groups. For other data, `blocks` is an array of counts with shape (samples, y, x).
+Replace the file and column names with your own. Use `stratum_key` when the same patients are in both groups. Choose `bounds` and `sigma` before you compare the groups. For other data, `blocks` is an array of counts with shape (samples, y, x).
 
-Without code, there is a small app for CSV files. It runs on your own computer and does not save the file.
+There is also a small app for CSV files. It runs on your own computer and does not save the file.
 
 ```bash
 uv run --extra app streamlit run src/samegrid/app.py
@@ -92,7 +92,7 @@ uv run --extra app streamlit run src/samegrid/app.py
 
 ## Real ships
 
-New routes started in Kattegat on 1 July 2020. The table compares 3-30 June with 1-28 July in that year and two years without such a change. t is 0 for equal maps and 1 for maps that do not overlap.
+New routes started in Kattegat on 1 July 2020. The table compares 3-30 June with 1-28 July in that year and two years without such a change. t is 0 for equal maps and 1 for maps that do not overlap. The p-values come from shuffling days within weekdays, or whole weeks. "Within" compares the first and second half of a month.
 
 <!-- begin control_years.md -->
 | Year | Days | Ships per day, median (range) | June vs July t | p, days | p, weeks | Within June t | Within July t |
@@ -106,7 +106,7 @@ The June to July difference is clearly larger in 2020 than in 2019 and 2021. Thi
 
 ![Difference per year](figures/control_years.png)
 
-The [design](docs/control_years.md) was written before the 2019 and 2021 data was downloaded. There is also a [map](figures/ships_month.png) and a [full table](results/control_years_full.md). Source: AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash, so the data is pseudonymised. `uv run --all-groups snakemake --cores 4 ships` repeats this and downloads over 77 GB.
+The [design](docs/control_years.md) was written before the 2019 and 2021 data was downloaded. See also the [2020 map](figures/ships_month.png) and the [full table](results/control_years_full.md). Source: AIS data from the Danish Maritime Authority. `uv run --all-groups snakemake --cores 4 ships` repeats this and downloads over 77 GB.
 
 ## Speed
 
@@ -121,7 +121,7 @@ The [design](docs/control_years.md) was written before the 2019 and 2021 data wa
 Intel(R) Core(TM) Ultra 9 185H, 3 runs each at `--scale 0.2`.
 <!-- end -->
 
-A [profile](results/profile.txt) shows that the naive test takes most of the time.
+This is the time for a fifth of the simulations. The naive test takes [most of it](results/profile.txt).
 
 ## Docker, Apptainer and Slurm
 
@@ -131,7 +131,7 @@ apptainer build samegrid.sif Apptainer.def
 sbatch hpc/run_roihu.sbatch
 ```
 
-Put your own project in the `--account` line first. On a single-node Slurm in a container, without that line, the script gave the simulation table above. It has not been tried on the Roihu cluster.
+Put your own project in the `--account` line first. Without that line, version 0.4.0 gave the same simulation table on a single-node Slurm in a container. It has not been tried on the Roihu cluster.
 
 ## Limits
 
@@ -142,9 +142,12 @@ Put your own project in the `--account` line first. On a single-node Slurm in a 
 - It says that two groups differ. It does not say why.
 - It needs enough samples. With 3 against 3, p cannot go below about 0.1.
 - It does not replace established single-cell packages.
-
-See also [data handling](docs/data_handling.md): the tool has not been reviewed for clinical data.
+- It has not been reviewed for clinical data. See [data handling](docs/data_handling.md).
 
 ## Use of AI
 
 The plan and the code were made with AI.
+
+## License
+
+[MIT](LICENSE). To cite samegrid, use [CITATION.cff](CITATION.cff).

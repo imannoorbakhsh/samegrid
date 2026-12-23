@@ -10,11 +10,11 @@ samegrid has not been reviewed for use with clinical data. Follow the rules of y
 - The cell table from GEO, including droplet codes, patient codes and cell positions
 - Files opened in the app
 
-Downloaded data goes to `data/`, which git ignores. The published results hold totals, t, p-values and maps. Patients are numbered 0 to 7 in them.
+Downloaded data goes to `data/`, which git ignores. The published results hold t, p-values, maps, ships and positions per day, and cells per patient. Patients are numbered 0 to 7 in them.
 
 ## Ship data
 
-The data is pseudonymised, not anonymised. The raw files hold ship numbers and names, so keep them private and delete them when you are done. Ship numbers are replaced with a keyed hash when a file is read, and names are not used. The key is random and is deleted when the run ends. Someone with the original public data could still recognise a ship from where and when it sailed.
+The data is pseudonymised, not anonymised. The raw files hold ship numbers and names, so keep them private and delete them when you are done. Ship numbers are replaced with a keyed hash when a file is read, and names are not used. The key is random and is deleted when the run is complete. After a failed run it stays in `data/`, so the run can continue. Someone with the original public data could still recognise a ship from where and when it sailed.
 
 Map cells with fewer than 5 ships are hidden in the published maps.
 

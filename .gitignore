@@ -2,11 +2,6 @@ data/
 build/
 .snakemake/
 results/shards*/
-PLAN.md
-samegrid-FINAL-PLAN.md
-NOTES.md
-AGENTS.md
-STUDY.md
 *.env
 *.key
 *.sif

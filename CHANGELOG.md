@@ -8,7 +8,8 @@ Taken from the git history. All tagged versions are from 23 December 2026.
 - `just` commands for the demo, tests, container and documentation.
 - A demo on made-up data, also run inside the Docker image in CI.
 - mypy in CI and a pre-commit hook for ruff.
-- Documentation site with a page on data handling.
+- Documentation site with a page on data handling. It is built in CI and not published.
+- README explains the ship table and the speed table. A correction is added to the real cell design.
 
 ## 0.3.0
 

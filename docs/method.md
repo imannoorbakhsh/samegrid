@@ -7,7 +7,7 @@
 3. The difference t is half the sum of the absolute differences between the two maps. It is 0 for equal maps and 1 for maps that do not overlap.
 4. The group labels of whole samples are shuffled and t is measured again, many times.
 
-The p-value is (1 + shuffles with t at least as large) / (1 + shuffles). It can never be 0.
+The p-value is (1 + shuffles with t at least as large) / (1 + shuffles). It can never be 0. It is an estimate from random shuffles, so it can land slightly beside the exact value.
 
 ## Strata
 

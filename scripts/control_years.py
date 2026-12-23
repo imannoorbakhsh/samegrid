@@ -84,8 +84,8 @@ def main():
             "years": results}
     (args.out / "control_years.json").write_text(json.dumps(info, indent=1) + "\n")
 
-    short = ["| Year | Days | Ships per day | June vs July t | p, days | p, weeks | Within June t "
-             "| Within July t |", "|---|---|---|---|---|---|---|---|"]
+    short = ["| Year | Days | Ships per day, median (range) | June vs July t | p, days | p, weeks "
+             "| Within June t | Within July t |", "|---|---|---|---|---|---|---|---|"]
     full = ["| Year | Comparison | t | p, days (lowest) | p, weeks (lowest) |",
             "|---|---|---|---|---|"]
     for y in YEARS:

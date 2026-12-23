@@ -13,6 +13,8 @@ Are two density maps really different, or did you count the same patient 500 tim
 | ships_shift4 | 300 | 100.0% | 99.7% (98.1% to 99.9%) |
 <!-- end -->
 
+null = nothing changed. 15pct and 30pct = share of cells moved to one cell type. shift2 and shift4 = one lane moved by 2 or 4 grid cells.
+
 All of this data is simulated. In the two `null` rows nothing changed, so a good test should alarm about 5% of the time. The other rows have a real change, so more alarms are better there. The naive test alarms almost every time in every row.
 
 ![False alarms](figures/false_alarms.png)
@@ -81,32 +83,32 @@ Put your own project in the `--account` line first. On a single-node Slurm in a 
 
 ## Real ships
 
-New routes started in Kattegat on 1 July 2020. Days were shuffled within weekdays, then whole weeks were shuffled. Brackets show the lowest p each split can reach.
+New routes started in Kattegat on 1 July 2020. The table compares 3-30 June with 1-28 July in that year and two years without such a change. t is 0 for equal maps and 1 for maps that do not overlap.
 
-![Ship traffic](figures/ships_month.png)
-
-<!-- begin ships_blocks.md -->
-| Comparison (2020) | t | p, days (lowest) | p, weeks (lowest) |
-|---|---|---|---|
-| June vs July: 3-30 June vs 1-28 July | 0.124 | 0.0001 (0.0001) | 0.0289 (0.0286) |
-| Within June: 3-16 June vs 17-30 June | 0.041 | 0.0369 (0.0001) | 0.3385 (0.3333) |
-| Within July: 1-14 July vs 15-28 July | 0.046 | 0.0152 (0.0001) | 0.3385 (0.3333) |
+<!-- begin control_years.md -->
+| Year | Days | Ships per day, median (range) | June vs July t | p, days | p, weeks | Within June t | Within July t |
+|---|---|---|---|---|---|---|---|
+| 2019 | 56 | 391 (332 to 445) | 0.026 | 0.2070 | 0.3672 | 0.033 | 0.034 |
+| 2020 | 56 | 371 (315 to 430) | 0.124 | 0.0001 | 0.0289 | 0.041 | 0.046 |
+| 2021 | 56 | 386 (337 to 468) | 0.033 | 0.0153 | 0.0593 | 0.047 | 0.038 |
 <!-- end -->
 
-Both within-month splits fall below 0.05 with no route change, so the day-level p-values are too optimistic.
+The June to July difference is clearly larger in 2020 than in 2019 and 2021. This fits an effect of the new routes but does not prove it, because COVID also affected 2020.
 
-The June to July difference is larger than the differences within June and within July. This does not prove that the new routes caused it.
+![Difference per year](figures/control_years.png)
 
-A [two-day map](figures/ships.png) is an illustration only, with no p-value.
+![Ship traffic in 2020](figures/ships_month.png)
 
-Source: AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash, so the data is pseudonymised, not anonymised. Map cells with fewer than 5 ships are hidden. No raw data is in this repo. `uv run --all-groups python scripts/ships_month.py` downloads 56 large files and draws the map. `scripts/ships_blocks.py` then makes the table.
+The dates, settings and reading rule were [written down](docs/control_years.md) before the 2019 and 2021 data was downloaded. All p-values are in the [full table](results/control_years_full.md).
+
+Source: AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash, so the data is pseudonymised, not anonymised. Map cells with fewer than 5 ships are hidden. No raw data is in this repo. To repeat this, run `ships_month.py`, `fetch_control.py` and `control_years.py` from `scripts/` with `uv run --all-groups python`.
 
 ## Limits
 
 - The cells are simulated. I am not a bioinformatician.
 - All patients must share one embedding. Batch effects between patients are not handled.
 - Points are pooled within a group, so a patient with more cells counts for more.
-- Samples must be independent. The 5% rate holds in the simulations, not for the real ship days above.
+- Samples must be independent. Real ship days are not, so their p-values by day can be too low.
 - It says that two groups differ. It does not say why.
 - It needs enough samples. With 3 against 3, p cannot go below about 0.1.
 - It does not replace established single-cell packages.

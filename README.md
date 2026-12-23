@@ -46,6 +46,12 @@ You need Linux or WSL and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/imannoorbakhsh/samegrid
 cd samegrid
 uv sync
+uv run just demo
+```
+
+The demo takes under a minute. It uses made-up data and counts how often each test alarms. To make the full simulation table:
+
+```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 uv run python -m samegrid.calibrate --workers 4
 uv run python -m samegrid.summarise
@@ -136,6 +142,8 @@ Put your own project in the `--account` line first. On a single-node Slurm in a 
 - It says that two groups differ. It does not say why.
 - It needs enough samples. With 3 against 3, p cannot go below about 0.1.
 - It does not replace established single-cell packages.
+
+See also [data handling](docs/data_handling.md): the tool has not been reviewed for clinical data.
 
 ## Use of AI
 

@@ -14,4 +14,7 @@ STUDY.md
 __pycache__/
 *.egg-info/
 .pytest_cache/
+.hypothesis/
+.mypy_cache/
+site/
 .ruff_cache/

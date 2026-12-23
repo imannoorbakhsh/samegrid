@@ -1,0 +1,21 @@
+site_name: samegrid
+site_description: Test whether two density maps really differ
+site_url: https://imannoorbakhsh.github.io/samegrid/
+repo_url: https://github.com/imannoorbakhsh/samegrid
+hooks: [scripts/docs_hook.py]
+theme:
+  name: material
+  font: false  # do not load fonts from another site
+  features: [content.code.copy, navigation.footer]
+markdown_extensions: [admonition, tables, pymdownx.highlight, pymdownx.superfences]
+validation: {links: {not_found: warn, unrecognized_links: warn}}
+nav:
+  - What it does: index.md
+  - Quick start: quick_start.md
+  - Your own data: own_data.md
+  - The method: method.md
+  - Limits: limits.md
+  - Data handling: data_handling.md
+  - Designs written before the tests:
+      - Real cells: real_cells.md
+      - Control years: control_years.md

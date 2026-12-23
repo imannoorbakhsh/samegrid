@@ -1,6 +1,6 @@
 [project]
 name = "samegrid"
-version = "0.3.0"
+version = "0.4.0"
 description = "Test whether two density maps differ when each sample gives many points"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -11,7 +11,8 @@ anndata = ["anndata"]
 app = ["streamlit"]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = ["hypothesis", "mypy", "pre-commit", "pytest", "ruff", "rust-just"]
+docs = ["mkdocs-material"]
 workflow = ["snakemake"]
 ships = ["polars", "pyproj", "remotezip"]
 
@@ -30,3 +31,8 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+files = ["src"]
+ignore_missing_imports = true
+check_untyped_defs = true

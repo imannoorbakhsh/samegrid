@@ -1,0 +1,27 @@
+# Data handling
+
+samegrid has not been reviewed for use with clinical data. Follow the rules of your own organisation before you use it on data about people. This page describes what the code does. It makes no claim about meeting any law.
+
+## Never committed
+
+- Raw ship positions, ship numbers and ship names
+- The gridded days, which hold hashed ship numbers
+- The hash key
+- The cell table from GEO, including droplet codes, patient codes and cell positions
+- Files opened in the app
+
+Downloaded data goes to `data/`, which git ignores. The published results hold totals, t, p-values and maps. Patients are numbered 0 to 7 in them.
+
+## Ship data
+
+The data is pseudonymised, not anonymised. The raw files hold ship numbers and names, so keep them private and delete them when you are done. Ship numbers are replaced with a keyed hash when a file is read, and names are not used. The key is random and is deleted when the run ends. Someone with the original public data could still recognise a ship from where and when it sailed.
+
+Map cells with fewer than 5 ships are hidden in the published maps.
+
+## Cell data
+
+The cells come from a public dataset, [GEO GSE96583](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583). The script downloads the table and checks that it has not changed.
+
+## The app
+
+The app runs on your own computer. Started from the project folder, it only accepts connections from that computer. It reads the uploaded file in memory and does not write it to disk. Usage statistics in Streamlit are switched off. It has no login, so do not put it on a shared server.

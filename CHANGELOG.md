@@ -1,0 +1,43 @@
+# Changelog
+
+Taken from the git history. All tagged versions are from 23 December 2026.
+
+## 0.4.0, not tagged yet
+
+- Hypothesis tests for `compare()`. They found no bug.
+- `just` commands for the demo, tests, container and documentation.
+- A demo on made-up data, also run inside the Docker image in CI.
+- mypy in CI and a pre-commit hook for ruff.
+- Documentation site with a page on data handling.
+
+## 0.3.0
+
+- Test on real blood cells from GEO GSE96583. The design was committed before the test was run.
+- `from_anndata()` reads AnnData objects.
+- Snakemake workflow that rebuilds the results and compares them with the published ones.
+- Streamlit app for CSV files.
+- Profile of the calibration. No code was changed because of it.
+- README rewritten around the real cells, and a citation file.
+
+## 0.2.0
+
+- Ship traffic in June and July compared for 2019, 2020 and 2021. The design was committed before the 2019 and 2021 data was downloaded.
+- Downloader that fetches one day at a time and carries on after a failure.
+
+## 0.1.2
+
+- Package version set to match the tag.
+
+## 0.1.1
+
+- Real ships compared with days and with whole weeks as blocks.
+- MIT license.
+- README says that p-values by day are too optimistic for real ships.
+
+## 0.1.0
+
+- `compare()`, which shuffles whole samples, and `naive_p()`, which shuffles points.
+- Simulated ships and cells, with a calibration that gives the same numbers for any number of workers or shards.
+- Fixed before the first tag: NaN in the input gave a false discovery, missing or old shards gave a wrong table, and Slurm tasks on one node shared a temp folder.
+- Figures, speed test, Docker, Apptainer and a Slurm script.
+- Real ship traffic for 28 days in June and 28 days in July 2020, with checks inside each month.

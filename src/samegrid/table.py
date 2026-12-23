@@ -31,19 +31,18 @@ def read_csv(data):
         if len(row) != len(header):
             raise ValueError(f"Row {number} has {len(row)} values, "
                              f"but there are {len(header)} columns.")
-    columns = {}
+    columns: dict[str, list] = {}
     for name in (*NEEDED, "stratum"):
         if name not in header:
             continue
-        values = [r[header.index(name)].strip() for r in rows[1:]]
+        texts = [r[header.index(name)].strip() for r in rows[1:]]
         if name in ("x", "y"):
             try:
-                values = [float(v.replace(",", ".") if semicolon else v) for v in values]
+                columns[name] = [float(v.replace(",", ".") if semicolon else v) for v in texts]
             except ValueError as err:
                 raise ValueError(f"Column {name} must hold numbers only: {err}.") from None
         else:
-            values = [v or None for v in values]
-        columns[name] = values
+            columns[name] = [v or None for v in texts]
     return columns
 
 

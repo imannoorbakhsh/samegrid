@@ -2,6 +2,21 @@
 
 Are two density maps really different, or did you count the same patient 500 times?
 
+<!-- begin real_cells.md -->
+| Real cells | Naive test | samegrid | Lowest possible p for samegrid |
+|---|---|---|---|
+| Control vs stimulated, 8 patients | not run | p = 0.0082 | 0.0078 |
+| Control only, 35 splits of 4 vs 4 patients | 35 of 35 alarm | 1 of 35 alarm | 0.0286 |
+<!-- end -->
+
+These are real blood cells from 8 lupus patients ([Kang et al. 2018](https://doi.org/10.1038/nbt.4042), GEO GSE96583). In the second row all cells are untreated, so a good test should rarely alarm. The naive test, which shuffles cells, alarms on every split. samegrid shuffles patients. Its 1 alarm in 35 is fixed by arithmetic and is not evidence that it works. The simulations below test that.
+
+![Real cells](figures/real_cells.png)
+
+Control and stimulated cells were loaded separately, so the first row cannot tell the stimulus from a loading effect. The design was [written down](docs/real_cells.md) before the tests were run.
+
+## Simulations
+
 <!-- begin table.md -->
 | Scenario | Repeats | Naive test | samegrid (95% interval) |
 |---|---|---|---|
@@ -15,22 +30,13 @@ Are two density maps really different, or did you count the same patient 500 tim
 
 null = nothing changed. 15pct and 30pct = share of cells moved to one cell type. shift2 and shift4 = one lane moved by 2 or 4 grid cells.
 
-All of this data is simulated. In the two `null` rows nothing changed, so a good test should alarm about 5% of the time. The other rows have a real change, so more alarms are better there. The naive test alarms almost every time in every row.
+With no change, a good test should alarm about 5% of the time. With a real change, more alarms are better.
 
 ![False alarms](figures/false_alarms.png)
 
 ## The mistake
 
-One ship can send thousands of positions and one patient can give thousands of cells. Points from the same source are alike, so a test that treats them as independent finds differences that are not there.
-
-| | Ships | Cells |
-|---|---|---|
-| Many points | GPS positions | Cells |
-| Few real samples | Days | Patients |
-
-samegrid shuffles whole days or whole patients. [Squair et al. 2021](https://doi.org/10.1038/s41467-021-25960-2) describe the same problem in single-cell studies.
-
-![Simulated cells](figures/cells.png)
+Cells from one patient are alike, and so are positions from one ship. A test that treats them as independent finds differences that are not there. samegrid shuffles whole patients or whole days. [Squair et al. 2021](https://doi.org/10.1038/s41467-021-25960-2) describe the same problem in single-cell studies.
 
 ## Quick start
 
@@ -45,41 +51,38 @@ uv run python -m samegrid.calibrate --workers 4
 uv run python -m samegrid.summarise
 ```
 
-Add `--scale 0.02` to the first Python command for a quick check. `uv run python scripts/reproduce.py` makes the table, both figures and `results/manifest.json`.
+Add `--scale 0.02` to the first Python command for a quick check.
+
+To rebuild the simulation table, figures and real-cell result, and compare the numbers with the published ones:
+
+```bash
+uv run --group workflow snakemake --cores 4
+```
 
 ## Your own data
 
-```python
-from samegrid.core import compare
+With an AnnData file (`uv sync --extra anndata`):
 
-result = compare(blocks, is_b, sigma=2.0)
-print(result["p"])
+```python
+import anndata
+from samegrid.core import compare
+from samegrid.single_cell import from_anndata
+
+adata = anndata.read_h5ad("cells.h5ad")
+blocks, is_b, stratum = from_anndata(
+    adata, "patient", "condition", bounds=(-10, 20, -10, 20), stratum_key="patient")
+print(compare(blocks, is_b, sigma=2.0, stratum=stratum)["p"])
 ```
 
-`blocks` holds counts with shape (samples, y, x). `is_b` marks the samples in the second group. Choose the grid and `sigma` before you look at the data. Use `stratum` to shuffle only within groups such as weekdays.
+Use `stratum_key` when the same patients are in both groups. Choose `bounds` and `sigma` before you compare the groups. For other data, `blocks` is an array of counts with shape (samples, y, x).
 
-## Speed
-
-<!-- begin speedup.md -->
-| Workers | Median time (s) | Speedup |
-|---|---|---|
-| 1 | 95.5 | 1.00x |
-| 2 | 50.3 | 1.90x |
-| 4 | 27.3 | 3.49x |
-| 8 | 15.2 | 6.30x |
-
-Intel(R) Core(TM) Ultra 9 185H, 3 runs each at `--scale 0.2`.
-<!-- end -->
-
-## Docker, Apptainer and Slurm
+Without code, there is a small app for CSV files. It runs on your own computer and does not save the file.
 
 ```bash
-docker build -t samegrid . && docker run --rm samegrid
-apptainer build samegrid.sif Apptainer.def
-sbatch hpc/run_roihu.sbatch
+uv run --extra app streamlit run src/samegrid/app.py
 ```
 
-Put your own project in the `--account` line first. On a single-node Slurm in a container, without that line, the script gave the table above. It has not been run on Roihu.
+![The app with made-up data](figures/app.png)
 
 ## Real ships
 
@@ -97,15 +100,36 @@ The June to July difference is clearly larger in 2020 than in 2019 and 2021. Thi
 
 ![Difference per year](figures/control_years.png)
 
-![Ship traffic in 2020](figures/ships_month.png)
+The [design](docs/control_years.md) was written before the 2019 and 2021 data was downloaded. There is also a [map](figures/ships_month.png) and a [full table](results/control_years_full.md). Source: AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash, so the data is pseudonymised. `uv run --all-groups snakemake --cores 4 ships` repeats this and downloads over 77 GB.
 
-The dates, settings and reading rule were [written down](docs/control_years.md) before the 2019 and 2021 data was downloaded. All p-values are in the [full table](results/control_years_full.md).
+## Speed
 
-Source: AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash, so the data is pseudonymised, not anonymised. Map cells with fewer than 5 ships are hidden. No raw data is in this repo. To repeat this, run `ships_month.py`, `fetch_control.py` and `control_years.py` from `scripts/` with `uv run --all-groups python`.
+<!-- begin speedup.md -->
+| Workers | Median time (s) | Speedup |
+|---|---|---|
+| 1 | 95.5 | 1.00x |
+| 2 | 50.3 | 1.90x |
+| 4 | 27.3 | 3.49x |
+| 8 | 15.2 | 6.30x |
+
+Intel(R) Core(TM) Ultra 9 185H, 3 runs each at `--scale 0.2`.
+<!-- end -->
+
+A [profile](results/profile.txt) shows that the naive test takes most of the time.
+
+## Docker, Apptainer and Slurm
+
+```bash
+docker build -t samegrid . && docker run --rm samegrid
+apptainer build samegrid.sif Apptainer.def
+sbatch hpc/run_roihu.sbatch
+```
+
+Put your own project in the `--account` line first. On a single-node Slurm in a container, without that line, the script gave the simulation table above. It has not been tried on the Roihu cluster.
 
 ## Limits
 
-- The cells are simulated. I am not a bioinformatician.
+- Only one public single-cell dataset was tested. I am not a bioinformatician.
 - All patients must share one embedding. Batch effects between patients are not handled.
 - Points are pooled within a group, so a patient with more cells counts for more.
 - Samples must be independent. Real ship days are not, so their p-values by day can be too low.

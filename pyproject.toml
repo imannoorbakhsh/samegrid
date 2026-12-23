@@ -1,6 +1,6 @@
 [project]
 name = "samegrid"
-version = "0.2.0"
+version = "0.3.0"
 description = "Test whether two density maps differ when each sample gives many points"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

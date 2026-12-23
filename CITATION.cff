@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: samegrid
+abstract: Tests whether two density maps differ when each sample gives many points, by shuffling whole samples.
+type: software
+authors:
+  - given-names: Iman
+    family-names: Noorbakhsh
+version: 0.3.0
+date-released: "2026-12-23"
+license: MIT
+repository-code: https://github.com/imannoorbakhsh/samegrid

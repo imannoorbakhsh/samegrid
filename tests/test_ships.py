@@ -1,0 +1,36 @@
+import runpy
+from pathlib import Path
+
+import pytest
+
+pl = pytest.importorskip("polars")
+pytest.importorskip("pyproj")
+SHIPS = runpy.run_path(str(Path(__file__).parents[1] / "scripts" / "ships.py"))
+
+HEAD = "# Timestamp,Type of mobile,MMSI,Latitude,Longitude,SOG,Ship type"
+ROWS = [  # made-up ships
+    "16/06/2020 00:00:01,Class A,111,56.0,11.0,10.0,Undefined",  # typed later, kept
+    "16/06/2020 00:00:30,Class A,111,56.1,11.0,10.0,Cargo",      # same minute, dropped
+    "16/06/2020 00:01:05,Class A,111,56.2,11.0,10.0,Cargo",      # next minute, kept
+    "16/06/2020 00:02:05,Class A,111,56.2,11.0,0.3,Cargo",       # too slow
+    "16/06/2020 00:00:01,Class A,222,56.0,11.0,10.0,Fishing",    # wrong type
+    "16/06/2020 00:00:01,Class A,333,91.0,181.0,10.0,Tanker",    # no valid position
+    "16/06/2020 00:00:01,Base Station,444,56.0,11.0,,Undefined",
+]
+
+
+def test_read_day_filters_and_hides_ids(tmp_path):
+    f = tmp_path / "day.csv"
+    f.write_text("\n".join([HEAD, *ROWS]) + "\n")
+    rows = SHIPS["read_day"](f, b"k" * 32)
+    assert sorted(rows["lat"]) == [56.0, 56.2]
+    assert rows["ship"].n_unique() == 1
+    assert "111" != rows["ship"][0] and "MMSI" not in rows.columns
+    assert SHIPS["read_day"](f, b"j" * 32)["ship"][0] != rows["ship"][0]
+
+
+def test_cells_with_under_five_ships_are_hidden():
+    pairs = pl.DataFrame({"cell": [0] * 4 + [1] * 5 + [2] * 9,
+                          "ship": list("abcd") + list("abcde") + ["a"] * 9})
+    hidden = SHIPS["few_ships"](pairs).ravel()
+    assert hidden[:3].tolist() == [True, False, True]

@@ -82,7 +82,7 @@ print(compare(blocks, is_b, sigma=2.0, stratum=stratum)["p"])
 
 Replace the file and column names with your own. Use `stratum_key` when the same patients are in both groups. Choose `bounds` and `sigma` before you compare the groups. For other data, `blocks` is an array of counts with shape (samples, y, x).
 
-There is also a small app for CSV files. It runs on your own computer and does not save the file.
+A small app for CSV files runs on your own computer and does not save the file.
 
 ```bash
 uv run --extra app streamlit run src/samegrid/app.py
@@ -92,7 +92,7 @@ uv run --extra app streamlit run src/samegrid/app.py
 
 ## Real ships
 
-New routes started in Kattegat on 1 July 2020. The table compares 3-30 June with 1-28 July in that year and two years without such a change. t is 0 for equal maps and 1 for maps that do not overlap. The p-values come from shuffling days within weekdays, or whole weeks. "Within" compares the first and second half of a month.
+New routes started in Kattegat on 1 July 2020. The table compares 3-30 June with 1-28 July in that year and two others. t is 0 for equal maps and 1 for maps that do not overlap. The p-values come from shuffling days within weekdays, or whole weeks. "Within" compares the first and second half of a month.
 
 <!-- begin control_years.md -->
 | Year | Days | Ships per day, median (range) | June vs July t | p, days | p, weeks | Within June t | Within July t |
@@ -121,7 +121,7 @@ The [design](docs/control_years.md) was written before the 2019 and 2021 data wa
 Intel(R) Core(TM) Ultra 9 185H, 3 runs each at `--scale 0.2`.
 <!-- end -->
 
-This is the time for a fifth of the simulations. The naive test takes [most of it](results/profile.txt).
+Time for a fifth of the simulations. The naive test takes [most of it](results/profile.txt).
 
 ## Docker, Apptainer and Slurm
 

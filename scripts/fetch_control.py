@@ -126,6 +126,7 @@ def grid_day(day, raw, grids, key, connections):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--connections", type=int, default=12)
+    ap.add_argument("--years", type=int, nargs="+", default=CONTROL_YEARS)
     ap.add_argument("--raw", type=Path, default=Path("data/raw_control"))
     ap.add_argument("--grids", type=Path, default=Path("data/grids"))
     args = ap.parse_args()
@@ -134,7 +135,7 @@ def main():
     if not key_file.exists():
         key_file.write_bytes(secrets.token_bytes(32))
     key = key_file.read_bytes()
-    wanted, failed = [d for y in CONTROL_YEARS for d in year_days(y)], []
+    wanted, failed = [d for y in args.years for d in year_days(y)], []
     for i, day in enumerate(wanted, 1):
         for attempt in range(3):
             try:

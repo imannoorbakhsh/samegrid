@@ -11,6 +11,7 @@ anndata = ["anndata"]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
+workflow = ["snakemake"]
 ships = ["polars", "pyproj", "remotezip"]
 
 [build-system]

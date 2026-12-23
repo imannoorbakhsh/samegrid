@@ -11,6 +11,8 @@ jobs:
       - run: uv run --all-groups --all-extras ruff check .
       - run: uv run --all-groups --all-extras pytest
       - run: uv run python scripts/update_readme.py --check
+      - run: uv run --all-groups snakemake --dry-run --cores 1
+      - run: uv run --all-groups snakemake --dry-run --cores 1 ships
       - run: uv run python -m samegrid.calibrate --scale 0.02 --workers 2
       - run: uv run python -m samegrid.summarise
   docker:

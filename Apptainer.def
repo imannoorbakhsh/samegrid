@@ -1,0 +1,16 @@
+Bootstrap: docker
+From: python:3.12-slim
+
+%files
+    pyproject.toml /app/pyproject.toml
+    uv.lock /app/uv.lock
+    README.md /app/README.md
+    src /app/src
+
+%post
+    pip install --no-cache-dir uv
+    cd /app && uv sync --frozen --no-dev
+
+%environment
+    export PATH=/app/.venv/bin:$PATH
+    export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

@@ -1,0 +1,27 @@
+{
+ "git_commit": "eb646f4bd4fa31d85be3d02b69a353e21a325532",
+ "uncommitted_inputs": [],
+ "seed": 7,
+ "workers": 8,
+ "calibration_seconds": 73.0,
+ "python": "3.12.16",
+ "packages": {
+  "samegrid": "0.1.0",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2"
+ },
+ "machine": {
+  "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+  "logical_cpus": 22,
+  "system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "threads_per_worker": "1"
+ },
+ "sha256": {
+  "src/samegrid/core.py": "ca35984d46336096dcf6dfce04ae5c5343df61f59022d31dbfa06f078c5f80c4",
+  "src/samegrid/calibrate.py": "2bc99e344dd611120937a315defb1994e396a35256a7e31e358a7137189ada50",
+  "src/samegrid/summarise.py": "a35ccb596e34cc199f66dbc69c8fe47fd6a8c1ffe57120836a87d07026850061",
+  "scripts/figures.py": "68f721501b1f62ee19ba9e0fa7d569d5e69ed8257c8016a9379a19bb899c7592",
+  "uv.lock": "4f0fc0f77fa79a7703b9cace6a26058a49a8629a6fc585662075fa85f024a755"
+ }
+}

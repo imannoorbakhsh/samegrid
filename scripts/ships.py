@@ -41,7 +41,7 @@ def read_day(path, key):
         .filter(pl.col("SOG") >= 1, pl.col("Latitude").is_between(50, 62),
                 pl.col("Longitude").is_between(0, 20))
         .group_by("MMSI", "minute")
-        .agg(pl.col("Latitude", "Longitude").sort_by("time").first())
+        .agg(pl.col("Latitude", "Longitude").sort_by("time", "Latitude", "Longitude").first())
         .collect(engine="streaming")
     )
     names = {m: hashlib.blake2b(m.encode(), key=key, digest_size=8).hexdigest()
@@ -69,6 +69,29 @@ def few_ships(pairs):
     return n.reshape(NY, NX) < MIN_SHIPS
 
 
+def draw(counts, hidden, titles, caption, out):
+    """Two maps and their difference. Sparse cells are hidden before smoothing."""
+    maps = [density(np.where(h, 0, c), SIGMA) for c, h in zip(counts, hidden, strict=True)]
+    extent = [X0 / 1e3, (X0 + NX * CELL) / 1e3, Y0 / 1e3, (Y0 + NY * CELL) / 1e3]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 5.6), layout="constrained", sharey=True)
+    top = max(np.quantile(m, 0.995) for m in maps)
+    for ax, m, mask, title in zip(axes, maps, hidden, titles, strict=False):
+        im = ax.imshow(np.ma.masked_where(mask, m), origin="lower", extent=extent, vmin=0,
+                       vmax=top, cmap="viridis")
+        ax.set_title(title, fontsize=10)
+    fig.colorbar(im, ax=axes[:2], label="share of ship positions", shrink=0.8)
+    diff = np.ma.masked_where(hidden[0] | hidden[1], maps[1] - maps[0])
+    lim = np.quantile(np.abs(diff.compressed()), 0.99)
+    im = axes[2].imshow(diff, origin="lower", extent=extent, cmap="RdBu_r", vmin=-lim, vmax=lim)
+    axes[2].set_title("July minus June", fontsize=10)
+    fig.colorbar(im, ax=axes[2], label="difference", shrink=0.8)
+    for ax in axes:
+        ax.set(facecolor="0.88", xlabel="km east, EPSG:25832")
+    axes[0].set_ylabel("km north")
+    fig.suptitle(f"{caption} Grey: fewer than {MIN_SHIPS} ships.", fontsize=10)
+    fig.savefig(out, dpi=130)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, default=Path("data/raw"))
@@ -90,32 +113,11 @@ def main():
             info["days"][day] = {"positions_on_grid": int(c.sum()),
                                  "ships_on_grid": p["ship"].n_unique(), "sha256": digest}
             print(day, info["days"][day], flush=True)
-        # Hide sparse cells before smoothing, so they cannot leak through the blur.
-        mask = few_ships(pl.concat(pairs))
-        maps.append(density(np.where(mask, 0, counts), SIGMA))
-        hidden.append(mask)
-
-    extent = [X0 / 1e3, (X0 + NX * CELL) / 1e3, Y0 / 1e3, (Y0 + NY * CELL) / 1e3]
-    fig, axes = plt.subplots(1, 3, figsize=(11, 6.4), layout="constrained", sharey=True)
-    top = max(np.quantile(m, 0.995) for m in maps)
-    for ax, m, mask, title in zip(axes, maps, hidden, ("16-17 June 2020", "14-15 July 2020"),
-                                  strict=False):
-        im = ax.imshow(np.ma.masked_where(mask, m), origin="lower", extent=extent, vmin=0,
-                       vmax=top, cmap="viridis")
-        ax.set_title(title)
-    fig.colorbar(im, ax=axes[:2], label="share of ship positions", shrink=0.7)
-    diff = np.ma.masked_where(hidden[0] | hidden[1], maps[1] - maps[0])
-    lim = np.quantile(np.abs(diff.compressed()), 0.99)
-    im = axes[2].imshow(diff, origin="lower", extent=extent, cmap="RdBu_r", vmin=-lim, vmax=lim)
-    axes[2].set_title("July minus June")
-    fig.colorbar(im, ax=axes[2], label="difference", shrink=0.7)
-    for ax in axes:
-        ax.set(facecolor="0.88", xlabel="km east, EPSG:25832")
-    axes[0].set_ylabel("km north")
-    fig.suptitle("Cargo ships and tankers. Two days each side. "
-                 "Illustration only, no significance claimed.\n"
-                 f"Grey: fewer than {MIN_SHIPS} ships.", fontsize=10)
-    fig.savefig(args.out, dpi=130)
+        maps.append(counts)
+        hidden.append(few_ships(pl.concat(pairs)))
+    draw(maps, hidden, ("16-17 June 2020", "14-15 July 2020"),
+         "Cargo ships and tankers. Two days each side. "
+         "Illustration only, no significance claimed.", args.out)
     args.info.write_text(json.dumps(info, indent=1) + "\n")
 
 

@@ -46,7 +46,7 @@ def main():
             try:
                 fetch(day, args.out)
                 break
-            except OSError as err:
+            except Exception as err:  # network errors come in many types
                 print(f"{day}: attempt {attempt} failed: {err}", flush=True)
                 time.sleep(10)
         else:

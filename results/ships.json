@@ -1,0 +1,26 @@
+{
+ "cell_m": 2000,
+ "min_ships": 5,
+ "days": {
+  "2020-06-16": {
+   "positions_on_grid": 197308,
+   "ships_on_grid": 375,
+   "sha256": "1e7b8c94744cce6e41374acb3053a8d0ed588430805d87648468ed84c6757004"
+  },
+  "2020-06-17": {
+   "positions_on_grid": 172048,
+   "ships_on_grid": 363,
+   "sha256": "c2b99268431760e272c8d02ed01ea321f846492b65c171864488f90e305d505a"
+  },
+  "2020-07-14": {
+   "positions_on_grid": 190217,
+   "ships_on_grid": 370,
+   "sha256": "f9276d23a91ee08632e12761285bebdec7dfecb4e9253b7be2ff1187a37d2d88"
+  },
+  "2020-07-15": {
+   "positions_on_grid": 186979,
+   "ships_on_grid": 376,
+   "sha256": "ae9e9ea898b4ceb968151bdea8401857239afe4e0593a9e72a99a4a486e0870e"
+  }
+ }
+}

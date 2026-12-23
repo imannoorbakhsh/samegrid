@@ -7,9 +7,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --all-groups
-      - run: uv run --all-groups ruff check .
-      - run: uv run --all-groups pytest
+      - run: uv sync --frozen --all-groups --all-extras
+      - run: uv run --all-groups --all-extras ruff check .
+      - run: uv run --all-groups --all-extras pytest
       - run: uv run python scripts/update_readme.py --check
       - run: uv run python -m samegrid.calibrate --scale 0.02 --workers 2
       - run: uv run python -m samegrid.summarise

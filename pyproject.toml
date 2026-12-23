@@ -6,6 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = ["matplotlib", "numpy", "scipy"]
 
+[project.optional-dependencies]
+anndata = ["anndata"]
+
 [dependency-groups]
 dev = ["pytest", "ruff"]
 ships = ["polars", "pyproj", "remotezip"]

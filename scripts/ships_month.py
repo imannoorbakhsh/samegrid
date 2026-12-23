@@ -48,6 +48,14 @@ def prepare(day, raw, out, key, tries=4):
     return day
 
 
+def halves(blocks, weekday):
+    """Placebo: first against second half of one month, where no route changed."""
+    n = len(blocks)
+    late = np.arange(n) >= n // 2
+    r = compare(blocks, late, SIGMA, stratum=weekday, n_perm=N_PERM, seed=SEED)
+    return {"t": r["t"], "p": r["p"]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-days", type=int, default=28, help="days per side, a multiple of 7")
@@ -76,6 +84,10 @@ def main():
     is_july = np.arange(len(wanted)) >= args.n_days
     weekday = np.array([date.fromisoformat(d).weekday() for d in wanted])
     r = compare(blocks, is_july, SIGMA, stratum=weekday, n_perm=N_PERM, seed=SEED)
+    placebo = {}
+    if args.n_days % 14 == 0:
+        placebo = {"june_halves": halves(blocks[~is_july], weekday[~is_july]),
+                   "july_halves": halves(blocks[is_july], weekday[is_july])}
 
     hidden = [few_ships(pl.concat([pl.read_parquet(args.grids / f"{d}.parquet") for d in side]))
               for side in (wanted[:args.n_days], wanted[args.n_days:])]
@@ -86,11 +98,19 @@ def main():
          Path("figures/ships_month.png"))
     info = {"days_per_side": args.n_days, "first_days": [str(JUNE), str(JULY)],
             "stratum": "weekday", "cell_m": CELL, "grid": [NY, NX], "sigma_cells": SIGMA,
-            "n_perm": N_PERM, "seed": SEED, "t": r["t"], "p": r["p"],
+            "n_perm": N_PERM, "seed": SEED, "t": r["t"], "p": r["p"], "placebo": placebo,
             "positions_per_day": {d: int(b.sum()) for d, b in zip(wanted, blocks, strict=True)}}
     Path("results/ships_month.json").write_text(json.dumps(info, indent=1) + "\n")
     key_file.unlink()
-    print(f"t = {r['t']:.4f}, p = {r['p']:.4f}")
+    n = args.n_days
+    lines = ["| Comparison | Days | Difference t | p |", "|---|---|---|---|",
+             f"| June against July | {n} vs {n} | {r['t']:.3f} | {r['p']:.4f} |"]
+    for name, x in placebo.items():
+        half = n // 2
+        label = f"{name.split('_')[0].title()}, first against second half"
+        lines.append(f"| {label} | {half} vs {half} | {x['t']:.3f} | {x['p']:.4f} |")
+    Path("results/ships_month.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":

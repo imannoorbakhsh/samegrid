@@ -81,17 +81,30 @@ Put your own project in the `--account` line first. The batch script was tested 
 
 ## Real ships
 
-![Ship traffic](figures/ships.png)
+New routes started in Kattegat on 1 July 2020. Days were shuffled within weekdays.
 
-New routes started in Kattegat on 1 July 2020. This map is an illustration: two days on each side are too few for a p-value.
+![Ship traffic](figures/ships_month.png)
 
-The source is AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash and cells with fewer than 5 ships are hidden. The data is pseudonymised, not anonymised. No raw data is in this repo.
+<!-- begin ships_month.md -->
+| Comparison | Days | Difference t | p |
+|---|---|---|---|
+| June against July | 28 vs 28 | 0.124 | 0.0001 |
+| June, first against second half | 14 vs 14 | 0.041 | 0.0369 |
+| July, first against second half | 14 vs 14 | 0.046 | 0.0152 |
+<!-- end -->
+
+The last two rows are a check. No route changed inside either month, yet both p-values are under 0.05. Real days are not independent: neighbouring days are alike and traffic drifts. The June against July p-value is therefore too optimistic. The difference is larger than in the checks and the map shows it on the new route.
+
+A [two-day map](figures/ships.png) is an illustration only, with no p-value.
+
+The source is AIS data from the Danish Maritime Authority. Ship numbers were replaced with a keyed hash and map cells with fewer than 5 ships are hidden. The data is pseudonymised, not anonymised. No raw data is in this repo. `uv run --all-groups python scripts/ships_month.py` downloads 56 large files and repeats this.
 
 ## Limits
 
 - The cells are simulated. I am not a bioinformatician.
 - All patients must share one embedding. Batch effects between patients are not handled.
 - Points are pooled within a group, so a patient with more cells counts for more.
+- Samples must be independent. The 5% rate holds in the simulations, not for the real ship days above.
 - It says that two groups differ. It does not say why.
 - It needs enough samples. With 3 against 3, p cannot go below about 0.1.
 - It is a small teaching tool and does not replace established single-cell packages.

@@ -9,7 +9,10 @@
 #SBATCH --array=0-9
 set -euo pipefail
 mkdir -p results/shards
-apptainer exec --bind "$TMPDIR" samegrid.sif \
+# Tasks on one node can share TMPDIR, so each task gets its own folder.
+work=$(mktemp -d "${TMPDIR:-/tmp}/samegrid.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+apptainer exec --bind "$work" samegrid.sif \
   python -m samegrid.calibrate --workers "$SLURM_CPUS_PER_TASK" \
-  --shard "$SLURM_ARRAY_TASK_ID" --n-shards 10 --out "$TMPDIR/shards"
-cp "$TMPDIR"/shards/*.json results/shards/
+  --shard "$SLURM_ARRAY_TASK_ID" --n-shards 10 --out "$work"
+cp "$work"/*.json results/shards/

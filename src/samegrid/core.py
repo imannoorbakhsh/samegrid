@@ -12,9 +12,23 @@ def density(counts, sigma):
     return d / total
 
 
+def shuffled_t(smooth, labels):
+    """t for each row of labels. smooth has shape (samples, cells), already smoothed."""
+    b = labels.astype(np.float64)
+    a = 1 - b
+    size = smooth.sum(axis=1)
+    size_b, size_a = b @ size, a @ size
+    if not (size_b.all() and size_a.all()):
+        raise ValueError("empty group: no points inside the grid")
+    d = (b / size_b[:, None] - a / size_a[:, None]) @ smooth
+    return 0.5 * np.abs(d, out=d).sum(axis=1)
+
+
 def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64):
     """Permutation test on whole blocks (days, patients), not single points."""
     blocks = np.asarray(blocks, dtype=np.float64)
+    if blocks.ndim != 3:
+        raise ValueError("blocks must have shape (samples, y, x)")
     if not np.isfinite(blocks).all() or (blocks < 0).any():
         raise ValueError("counts must be finite and not negative")
     is_b = np.asarray(is_b, dtype=bool)
@@ -22,21 +36,21 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64):
     rng = np.random.default_rng(seed)
     total = blocks.sum(axis=0)
 
-    def diff(labels):
-        b = np.tensordot(labels.astype(np.float64), blocks, axes=1)
-        return density(b, sigma) - density(total - b, sigma)
-
     # Draw every shuffle first, so batch size cannot change the result.
     labels = np.tile(is_b, (n_perm, 1))
     for s in np.unique(stratum):
         idx = np.flatnonzero(stratum == s)
         labels[:, idx] = rng.permuted(labels[:, idx], axis=1)
 
-    observed = diff(is_b[None])[0]
+    b = np.tensordot(is_b[None].astype(np.float64), blocks, axes=1)
+    observed = (density(b, sigma) - density(total - b, sigma))[0]
     t_obs = 0.5 * np.abs(observed).sum()
+
+    # Smoothing a sum of maps equals summing smoothed maps. So smooth each sample once.
+    # Every shuffled difference is then a weighted sum of the same few smoothed maps.
+    smooth = gaussian_filter(blocks, (0, sigma, sigma), mode="constant").reshape(len(blocks), -1)
     t_perm = np.concatenate([
-        0.5 * np.abs(diff(labels[i:i + batch])).sum(axis=(1, 2))
-        for i in range(0, n_perm, batch)
+        shuffled_t(smooth, labels[i:i + batch]) for i in range(0, n_perm, batch)
     ])
     p = (1 + (t_perm >= t_obs - 1e-12).sum()) / (1 + n_perm)
     return {"t": float(t_obs), "p": float(p), "diff": observed}

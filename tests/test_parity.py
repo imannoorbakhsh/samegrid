@@ -121,6 +121,17 @@ def test_blocks_must_be_a_stack_of_maps():
         compare(np.ones((4, 5)), np.arange(4) >= 2, 1.0)
 
 
+@pytest.mark.parametrize("threads", [2, 5])
+def test_threads_do_not_change_the_result(threads):
+    blocks = simulate_cells(np.random.default_rng(9), 12)
+    r = assert_same(blocks, np.arange(12) >= 6, 2.0, n_perm=999)
+    s = compare(blocks, np.arange(12) >= 6, 2.0, n_perm=999, threads=threads)
+    assert (r["t"], r["p"]) == (s["t"], s["p"])
+    blocks[1:] = 0
+    with pytest.raises(ValueError, match="empty group"):
+        compare(blocks, np.arange(12) >= 6, 2.0, threads=threads)
+
+
 def test_input_is_not_changed():
     blocks = simulate_cells(np.random.default_rng(9), 6)
     copy = blocks.copy()

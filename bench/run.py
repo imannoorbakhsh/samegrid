@@ -9,7 +9,9 @@ settings, so slow drift of the machine hits all of them. Linux only.
 compare      the two cases in workload.py, a new process for every run
 sweep        one setting grows, the others stay at the "cells" case
 workers      many separate calls shared by 1, 2, 4 and 8 processes, one BLAS thread each
-blas         one process with 1, 2, 4 and 8 BLAS threads
+threads      one call of the new version with threads=1, 2, 4 and 8, one BLAS thread each
+blas         one process with 1, 2, 4 and 8 BLAS threads, and one per logical CPU, which is
+             what OpenBLAS does when nobody sets a number
 calibration  the whole calibration, where naive_p() takes most of the time
 """
 import argparse
@@ -32,7 +34,7 @@ sys.path.insert(0, str(HERE.parent / "scripts"))
 from machine import facts, git  # noqa: E402
 
 FIELDS = ["part", "setting", "version", "samples", "ny", "nx", "sigma", "n_perm", "workers",
-          "blas_threads", "run", "seconds", "peak_mb", "extra_mb", "call_seconds",
+          "threads", "blas_threads", "run", "seconds", "peak_mb", "extra_mb", "call_seconds",
           "start_seconds", "calls", "t", "p"]
 WORKERS = (1, 2, 4, 8)
 SWEEP = {
@@ -55,7 +57,8 @@ def measured(part, setting, name, case, blas=1):
     r = child("measure.py", name, json.dumps(case), blas=blas)
     return {"part": part, "setting": setting, "version": name, "samples": 2 * case["n"],
             "ny": case["shape"][0], "nx": case["shape"][1], "sigma": case["sigma"],
-            "n_perm": case["n_perm"], "workers": 1, "blas_threads": blas} | r
+            "n_perm": case["n_perm"], "workers": 1, "blas_threads": blas,
+            "threads": case.get("threads", 1)} | r
 
 
 def compare_jobs(names):
@@ -80,9 +83,15 @@ def worker_jobs(names):
                 "blas_threads": 1} | child("pool.py", k, w)
 
 
+def thread_jobs(names):
+    for setting, case in CASES.items():
+        for n in WORKERS if "new" in names else ():
+            yield lambda s=setting, c=case | {"threads": n}: measured("threads", s, "new", c)
+
+
 def blas_jobs(names):
     for name in names:
-        for b in WORKERS:
+        for b in (*WORKERS, os.cpu_count()):
             yield lambda n=name, b=b: measured("blas", "cells", n, CASES["cells"], b)
 
 
@@ -104,7 +113,8 @@ def calibration_jobs(names):
 
 
 PARTS = {"compare": (compare_jobs, 5), "sweep": (sweep_jobs, 3), "workers": (worker_jobs, 3),
-         "blas": (blas_jobs, 3), "calibration": (calibration_jobs, 3)}
+         "threads": (thread_jobs, 5), "blas": (blas_jobs, 3),
+         "calibration": (calibration_jobs, 3)}
 
 
 def main():

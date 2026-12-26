@@ -23,7 +23,7 @@ def load(path):
     with path.open(newline="") as f:
         for r in csv.DictReader(f):
             x = {"compare": None, "sweep": SWEEP_KEY.get(r["setting"]), "workers": "workers",
-                 "blas": "blas_threads", "calibration": "workers"}[r["part"]]
+                 "blas": "blas_threads", "threads": "threads", "calibration": "workers"}[r["part"]]
             groups[r["part"], r["setting"], r["version"], float(r[x]) if x else 0].append(r)
     return groups
 
@@ -88,13 +88,13 @@ def sweep_table(groups):
     return lines
 
 
-def scaling_table(groups, part, header):
+def scaling_table(groups, part, header, setting=None):
     """Speedup against one worker or thread of the same version, and efficiency."""
     calls = part == "workers"
     lines = [f"| Work | {header} | Seconds, median (range) | Speedup | Efficiency |"
              + (" One call (s) | First call starts after (s) |" if calls else ""),
              "|---|---|---|---|---|" + ("---|---|" if calls else "")]
-    data = pick(groups, part)
+    data = pick(groups, part, setting)
     for name in [n for n in NAMES if n in data]:
         base = median(values(data[name][1]))
         for x, rows in data[name].items():
@@ -162,6 +162,9 @@ def write(folder, figure=Path("figures/scaling.png")):
                          ("calibration", "Workers")):
         if part in parts:
             save(part, scaling_table(groups, part, header))
+    if "threads" in parts:
+        save("threads_cells", scaling_table(groups, "threads", "Threads", "cells"))
+        save("threads_large", scaling_table(groups, "threads", "Threads", "large"))
     if {"sweep", "workers", "calibration"} <= parts and both:
         plot(groups, figure)
 

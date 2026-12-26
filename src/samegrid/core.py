@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
@@ -24,8 +26,13 @@ def shuffled_t(smooth, labels):
     return 0.5 * np.abs(d, out=d).sum(axis=1)
 
 
-def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64):
-    """Permutation test on whole blocks (days, patients), not single points."""
+def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
+            threads=1):
+    """Permutation test on whole blocks (days, patients), not single points.
+
+    The result does not depend on batch or threads. NumPy can start its own threads as
+    well, which is slower here. Set OPENBLAS_NUM_THREADS=1 before you start Python.
+    """
     blocks = np.asarray(blocks, dtype=np.float64)
     if blocks.ndim != 3:
         raise ValueError("blocks must have shape (samples, y, x)")
@@ -49,9 +56,13 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64):
     # Smoothing a sum of maps equals summing smoothed maps. So smooth each sample once.
     # Every shuffled difference is then a weighted sum of the same few smoothed maps.
     smooth = gaussian_filter(blocks, (0, sigma, sigma), mode="constant").reshape(len(blocks), -1)
-    t_perm = np.concatenate([
-        shuffled_t(smooth, labels[i:i + batch]) for i in range(0, n_perm, batch)
-    ])
+    parts = [labels[i:i + batch] for i in range(0, n_perm, batch)]
+    if threads == 1:
+        ts = [shuffled_t(smooth, part) for part in parts]
+    else:
+        with ThreadPoolExecutor(threads) as pool:
+            ts = list(pool.map(lambda part: shuffled_t(smooth, part), parts))
+    t_perm = np.concatenate(ts)
     p = (1 + (t_perm >= t_obs - 1e-12).sum()) / (1 + n_perm)
     return {"t": float(t_obs), "p": float(p), "diff": observed}
 

@@ -22,9 +22,9 @@ def make_blocks(n, shape, seed=7, points=3000):
     return out
 
 
-def make_call(n, shape, sigma, strata, n_perm):
-    """The arguments of compare(): (args, keywords)."""
+def make_call(n, shape, sigma, strata, n_perm, **extra):
+    """The arguments of compare(): (args, keywords). extra goes to compare() unchanged."""
     is_b = np.arange(2 * n) >= n
     stratum = np.arange(2 * n) % strata
     return ((make_blocks(n, tuple(shape)), is_b, sigma),
-            {"stratum": stratum, "n_perm": n_perm, "seed": 7})
+            {"stratum": stratum, "n_perm": n_perm, "seed": 7} | extra)

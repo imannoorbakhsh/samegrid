@@ -30,7 +30,7 @@ for v in $versions; do
     "$PERF" record -q -F 399 -e cpu-clock:u -o "$tmp/$v.perf" \
       python bench/loop.py "$v" cells "$calls" > /dev/null
     "$PERF" report -i "$tmp/$v.perf" --stdio --sort symbol 2> /dev/null \
-      | grep -E '^ +[0-9.]+%' | head -8 | sed -E 's/ +- +-? *$//' > "$out/$v.perf.txt"
+      | awk '/^ +[0-9.]+%/ && ++n <= 8' | sed -E 's/ +- +-? *$//' > "$out/$v.perf.txt"
   fi
 done
 

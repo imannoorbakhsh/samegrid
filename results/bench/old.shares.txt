@@ -1,0 +1,9 @@
+old.folded: 8002 samples in compare(), by innermost function
+ 42.2%  NI_Correlate1D (_nd_image.so)
+ 14.0%  NI_LineBufferToArray (_nd_image.so)
+  8.9%  _contig_to_contig (_multiarray_umath.so)
+  6.0%  NI_ArrayToLineBuffer (_nd_image.so)
+  4.9%  DOUBLE_divide_X86_V3 (_multiarray_umath.so)
+  4.4%  cblas_matrixproduct (_multiarray_umath.so)
+  3.5%  DOUBLE_subtract_X86_V3 (_multiarray_umath.so)
+  2.7%  dgemm_kernel_HASWELL (libscipy_openblas64_.so)

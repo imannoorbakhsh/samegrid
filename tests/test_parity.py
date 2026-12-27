@@ -76,7 +76,8 @@ def test_t_of_every_shuffle(sigma):
     smooth = gaussian_filter(blocks, (0, sigma, sigma), mode="constant").reshape(11, -1)
     direct = [0.5 * np.abs(density(blocks[g].sum(axis=0), sigma)
                            - density(blocks[~g].sum(axis=0), sigma)).sum() for g in labels]
-    np.testing.assert_allclose(shuffled_t(smooth, labels), direct, rtol=0, atol=1e-12)
+    got = shuffled_t(smooth, smooth.sum(axis=1), labels)
+    np.testing.assert_allclose(got, direct, rtol=0, atol=1e-12)
 
 
 def test_made_up_ships():

@@ -14,15 +14,14 @@ def density(counts, sigma):
     return d / total
 
 
-def shuffled_t(smooth, labels):
-    """t for each row of labels. smooth has shape (samples, cells), already smoothed."""
+def shuffled_t(smooth, totals, labels):
+    """t for each row of labels. smooth has shape (samples, cells), totals is its row sums."""
     b = labels.astype(np.float64)
     a = 1 - b
-    size = smooth.sum(axis=1)
-    size_b, size_a = b @ size, a @ size
-    if not (size_b.all() and size_a.all()):
+    total_b, total_a = b @ totals, a @ totals
+    if not (total_b.all() and total_a.all()):
         raise ValueError("empty group: no points inside the grid")
-    d = (b / size_b[:, None] - a / size_a[:, None]) @ smooth
+    d = (b / total_b[:, None] - a / total_a[:, None]) @ smooth
     return 0.5 * np.abs(d, out=d).sum(axis=1)
 
 
@@ -55,12 +54,13 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
     # Smoothing a sum of maps equals summing smoothed maps. So smooth each sample once.
     # Every shuffled difference is then a weighted sum of the same few smoothed maps.
     smooth = gaussian_filter(blocks, (0, sigma, sigma), mode="constant").reshape(len(blocks), -1)
+    totals = smooth.sum(axis=1)
     parts = [labels[i:i + batch] for i in range(0, n_perm, batch)]
     if threads == 1:
-        ts = [shuffled_t(smooth, part) for part in parts]
+        ts = [shuffled_t(smooth, totals, part) for part in parts]
     else:
         with ThreadPoolExecutor(threads) as pool:
-            ts = list(pool.map(lambda part: shuffled_t(smooth, part), parts))
+            ts = list(pool.map(lambda part: shuffled_t(smooth, totals, part), parts))
     t_perm = np.concatenate(ts)
     if np.isnan(t_obs) or np.isnan(t_perm).any():  # else every comparison is false and p too low
         raise ValueError("counts are too large or too small")

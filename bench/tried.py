@@ -20,15 +20,14 @@ from samegrid.core import shuffled_t
 RUNS = 5
 
 
-def weights(smooth, labels):
-    size = smooth.sum(axis=1)
+def weights(totals, labels):
     b = labels.astype(np.float64)
     a = 1 - b
-    return b / (b @ size)[:, None] - a / (a @ size)[:, None]
+    return b / (b @ totals)[:, None] - a / (a @ totals)[:, None]
 
 
-def chunks(smooth, labels, cells):
-    w, t = weights(smooth, labels), np.zeros(len(labels))
+def chunks(smooth, totals, labels, cells):
+    w, t = weights(totals, labels), np.zeros(len(labels))
     for j in range(0, smooth.shape[1], cells):
         d = w @ smooth[:, j:j + cells]
         t += np.abs(d, out=d).sum(axis=1)
@@ -66,10 +65,10 @@ def loops(smooth, w, cells):
 
 IDEAS = {
     "plain, 64 shuffles at a time": (64, shuffled_t),
-    "chunks of 1024 cells, 64 shuffles": (64, lambda s, part: chunks(s, part, 1024)),
-    "chunks of 256 cells, 512 shuffles": (512, lambda s, part: chunks(s, part, 256)),
-    "Numba, 512 cells": (64, lambda s, part: loops(s, weights(s, part), 512)),
-    "Numba, 2048 cells": (64, lambda s, part: loops(s, weights(s, part), 2048)),
+    "chunks of 1024 cells, 64 shuffles": (64, lambda s, n, part: chunks(s, n, part, 1024)),
+    "chunks of 256 cells, 512 shuffles": (512, lambda s, n, part: chunks(s, n, part, 256)),
+    "Numba, 512 cells": (64, lambda s, n, part: loops(s, weights(n, part), 512)),
+    "Numba, 2048 cells": (64, lambda s, n, part: loops(s, weights(n, part), 2048)),
 }
 
 
@@ -81,11 +80,12 @@ def main():
         labels = np.random.default_rng(7).permuted(np.tile(is_b, (kw["n_perm"], 1)), axis=1)
         smooth = gaussian_filter(blocks, (0, sigma, sigma), mode="constant")
         smooth = smooth.reshape(len(blocks), -1)
+        totals = smooth.sum(axis=1)
         times, t = {name: [] for name in IDEAS}, {}
         for run in range(RUNS + 1):  # the first round compiles and is thrown away
             for name, (batch, idea) in IDEAS.items():
                 start = time.perf_counter()
-                t[name] = np.concatenate([idea(smooth, labels[i:i + batch])
+                t[name] = np.concatenate([idea(smooth, totals, labels[i:i + batch])
                                           for i in range(0, len(labels), batch)])
                 if run:
                     times[name].append(time.perf_counter() - start)

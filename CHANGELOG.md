@@ -13,7 +13,7 @@ Taken from the git history. All tagged versions are from 23 December 2026.
 - Python 3.13, 3.14 and 3.15 are allowed and tested, next to 3.12. No locked version changed.
 - The source package holds only the package itself. Before, a local build could also pick up private working files.
 - CI builds the package, installs the wheel in a clean environment and reports test coverage. Actions are pinned to commits and have read-only rights.
-- Monthly Dependabot updates and a separate monthly check for known security problems. One pillow finding is ignored, because samegrid does not use the affected part. Findings in virtualenv and docutils stay open, because Snakemake does not allow the fixed versions yet.
+- Monthly Dependabot updates and a separate monthly check for known security problems. One pillow finding is ignored, because samegrid does not use the affected part. Findings in development and Snakemake tools are reported but stay open, because Snakemake does not allow the fixed versions yet. See `SECURITY.md`.
 - `SECURITY.md` and `CONTRIBUTING.md`.
 - README shortened. The ship part is now in `docs/ships.md`.
 

@@ -8,13 +8,15 @@ on:
 permissions:
   contents: read
 jobs:
-  pip-audit:
+  installed:
+    # What people get when they install samegrid, with or without its extras. Must be clean.
+    name: installed packages (must pass)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       - run: >-
-          uv export --frozen --all-groups --all-extras --no-emit-project
+          uv export --frozen --no-default-groups --all-extras --no-emit-project
           --output-file "$RUNNER_TEMP/locked.txt" --quiet
       # Ignored: CVE-2026-137940 in pillow. Dividing by -1 in PIL.ImageMath can crash on a
       # crafted image. Neither samegrid nor any other locked package uses ImageMath, and
@@ -24,3 +26,26 @@ jobs:
           uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/locked.txt"
           --disable-pip --require-hashes --desc
           --ignore-vuln CVE-2026-137940
+  tools:
+    # Development tools, documentation, Snakemake and the ship scripts. Findings are shown in
+    # full on the page of the run and do not fail the job. SECURITY.md explains the known ones.
+    # The job still fails if pip-audit itself does not work.
+    name: development and Snakemake tools (reports only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - run: >-
+          uv export --frozen --only-group dev --only-group docs --only-group workflow
+          --only-group ships --output-file "$RUNNER_TEMP/locked.txt" --quiet
+      - run: |
+          uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/locked.txt" --disable-pip \
+            --require-hashes --format json --output "$RUNNER_TEMP/audit.json" || true
+          jq -r '[.dependencies[] | select(.vulns | length > 0)] as $bad
+            | "\([$bad[].vulns[]] | length) known findings in \($bad | length) packages", "",
+              "| Package | Version | Finding | Fixed in |", "|---|---|---|---|",
+              ($bad[] | . as $p | .vulns[]
+                | "| \($p.name) | \($p.version) | \(.id) | \(.fix_versions | join(", ")) |")' \
+            "$RUNNER_TEMP/audit.json" > "$RUNNER_TEMP/audit.md"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/audit.md"
+          echo "::warning title=Audit of the tools::$(head -1 "$RUNNER_TEMP/audit.md")"

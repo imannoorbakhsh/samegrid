@@ -88,7 +88,7 @@ The published results were made again with the new code and compared number by n
 | sigma | 4 | 6.80 | 0.269 | 25x | yes |
 <!-- end -->
 
-- **Grid:** the gain shrinks on bigger grids. From 200 to 300 cells per side the new version slows down more than the number of cells explains. One batch then no longer fits in the cache. Fewer shuffles per batch help there, see the next table.
+- **Grid:** the gain shrinks on bigger grids. From 200 to 300 cells per side the new version slows down more than the number of cells explains. One batch is then about 46 MB, more than the 24 MB of shared cache, which is the likely cause. Fewer shuffles per batch help there, see the next table.
 - **Samples:** the gain shrinks with more samples. The old version hardly notices them, but the matrix multiplication grows with every sample.
 - **Shuffles:** with few shuffles, smoothing the samples once is a larger part of the work, so the gain is smaller.
 - **Smoothing:** a wider smoothing costs the old version more. The new version hardly notices.
@@ -167,7 +167,7 @@ The last columns show why it stops:
 | new compare() | 8 | 0.27 (0.27 to 0.27) | 4.27x | 53% |
 <!-- end -->
 
-The large case gains more, because each batch has more work in it. On the small case 8 threads are no better than 4. Threads help more here than BLAS threads do in the next table, because all steps are shared and not only the matrix multiplication. The default is one thread, so that several processes do not fight over the cores.
+The large case gains more, probably because each batch has more work in it. On the small case 8 threads are no better than 4. Threads help more here than BLAS threads do in the next table, because all steps are shared and not only the matrix multiplication. The default is one thread, so that several processes do not fight over the cores.
 
 ### BLAS threads
 

@@ -3,12 +3,15 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
-from samegrid.core import simulate_cells
+from samegrid.core import compare, simulate_cells
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import calibration_sizes  # noqa: E402
 import spike_in  # noqa: E402
+from comparison_tables import predicted  # noqa: E402
+from shuffled_t import shuffled_values  # noqa: E402
 
 
 def test_made_up_patients_match_the_published_simulation():
@@ -48,3 +51,17 @@ def test_single_cells_give_the_same_counts():
     again = np.zeros_like(blocks)
     np.add.at(again, (sample, *np.rint(xy).astype(int).T), 1)
     np.testing.assert_array_equal(again, blocks)
+
+
+def test_expected_alarm_rates_follow_from_the_number_of_splits():
+    assert predicted(3) < 1e-6  # the lowest p is 0.1
+    assert 1 / 35 < predicted(4) < 2 / 35  # the second split passes only by luck
+    assert predicted(16) == pytest.approx(0.05)
+
+
+def test_shuffled_values_are_those_of_compare():
+    blocks = simulate_cells(np.random.default_rng(4), 8)
+    is_b, stratum = np.arange(8) % 2 == 0, np.arange(8) // 2
+    values = shuffled_values(blocks, is_b, 2.0, stratum, 199, 5)
+    r = compare(blocks, is_b, 2.0, stratum=stratum, n_perm=199, seed=5)
+    assert (1 + (values >= r["t"] - 1e-12).sum()) / 200 == r["p"]

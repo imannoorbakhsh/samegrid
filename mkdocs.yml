@@ -12,7 +12,7 @@ validation: {links: {not_found: warn, unrecognized_links: warn}}
 nav:
   - What it does: index.md
   - Quick start: quick_start.md
-  - Your own data: own_data.md
+  - Usage: own_data.md
   - The method: method.md
   - Other methods and calibration: comparison_results.md
   - Uneven cell numbers: uneven_cells_results.md

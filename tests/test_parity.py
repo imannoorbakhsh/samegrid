@@ -110,6 +110,7 @@ def test_uneven_samples_with_fractions(seed):
     assert abs(one["t"] - two["t"]) <= 1e-12
 
 
+@pytest.mark.filterwarnings("ignore::RuntimeWarning")  # NumPy warns about the overflow
 @pytest.mark.parametrize("factor", [1e-320, 2e307])
 def test_counts_outside_the_number_range_are_an_error(factor):
     """They used to give NaN and then the lowest possible p, a false discovery."""

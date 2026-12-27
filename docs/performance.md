@@ -18,7 +18,7 @@ The Gaussian smoothing takes most of the time. It ran twice for every shuffle, o
 4. A shuffle only changes which samples are added up, so a batch of shuffles is one matrix multiplication.
 5. Dividing by the smoothed totals scales each group map to sum to 1, as before.
 
-The real, unshuffled difference is still calculated from the counts in the old way. The shuffles, the seed, the batches and the tolerance for ties are the same.
+The real, unshuffled difference is still made by adding up the counts first and smoothing them after, as before. The shuffles, the seed, the batches and the tolerance for ties are the same.
 
 ![Flamegraph after: matrix multiplication and adding up take most of the width](flame/new.svg)
 
@@ -28,7 +28,7 @@ Now most of the time goes to the matrix multiplication (`dgemm`), taking absolut
 
 ![Differential flamegraph with the widths of the old version](flame/diff_old.svg)
 
-*Red boxes take a larger share of the time than before, blue boxes a smaller share. This shows the change in share of time, not seconds saved. The seconds are in the table below. Each picture only has boxes that exist in its own version, so the smoothing is only in the second one.*
+*Red boxes take a larger share of the time than before, blue boxes a smaller share. This shows the change in share of time, not seconds saved. The seconds are in the table below. Each picture only has boxes that exist in its own version, so most of the smoothing is only in the second one.*
 
 ## Results
 
@@ -49,7 +49,7 @@ Peak memory is for the whole Python process. The last memory column is what the 
 
 ### Same answers
 
-The published results were made again with the new code and compared number by number. The p-values of the naive test are counted too.
+The published results were made again with the new code and compared number by number. The p-values of the naive test are counted too. The files in `results/` are still the ones made by the old code.
 
 <!-- begin bench/published.md -->
 | Published result | p-values | t values | Different |

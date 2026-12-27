@@ -117,7 +117,7 @@ apptainer build samegrid.sif Apptainer.def
 sbatch hpc/run_roihu.sbatch
 ```
 
-Put your own project in the `--account` line first. Without that line, version 0.4.0 gave the same simulation table on a single-node Slurm in a container. It has not been tried on the Roihu cluster.
+Put your own project in the `--account` line first. Without that line, the current code gave the same simulation table on a single-node Slurm in a container. It has not been tried on the Roihu cluster.
 
 ## Limits
 

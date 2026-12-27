@@ -65,7 +65,7 @@ The unequal case is meant to be hard. Shuffling is only guaranteed to work if th
 
 ## Part 3: spike-in with real cells
 
-Control cells of the 8 Kang patients, all 35 splits of 4 against 4. In one of the two groups, a share of each patient's cells, picked at random, moves to the position of a B cell. The B cell is drawn with replacement from the same patient, so differences between patients stay. B cells were chosen because they are a common type that is not the largest, by the pooled counts. No other type is tried.
+Control cells of the 8 Kang patients, all 35 splits of 4 against 4. In one of the two groups, a share of each patient's cells, picked at random, moves to the position of a B cell. The B cell is drawn with replacement from the same patient, so differences between patients stay. A random offset of at most half a grid cell is added in each direction. Without it, copies of one cell would lie exactly on top of each other, and a graph of neighbours would treat them as a tight group of its own. B cells were chosen because they are a common type that is not the largest, by the pooled counts. No other type is tried.
 
 - **Shares:** 0, 5, 10, 15, 20, 30, 40 and 50%.
 - **Runs:** each group of each split is changed in turn, with 10 random draws, so 700 runs per share. With a share of 0 there is nothing to draw, so there are 35.
@@ -82,3 +82,5 @@ For control against stimulated cells, t is shown beside the median and the 95th 
 ## Time check
 
 A small trial with other seeds measures time only, before the runs start. If everything would not fit, combinations are removed here, before the runs. The number of shuffles and of runs per combination is not lowered.
+
+**Result, 27 December 2026, before the runs:** CNA 0.2.6 installed and ran. It takes about 3 seconds for a simulated dataset and 5 seconds for the Kang cells, after a first call that takes one to three minutes. Everything fits, so nothing was removed. The trial printed only times and errors. After it, the random offset in part 3 was added to the design.

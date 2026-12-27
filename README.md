@@ -136,4 +136,4 @@ The plan and the code were made with AI.
 
 ## License
 
-[MIT](LICENSE). To cite samegrid, use [CITATION.cff](CITATION.cff).
+[MIT](LICENSE). To cite samegrid, use [CITATION.cff](CITATION.cff) or the DOI [10.5281/zenodo.25688329](https://doi.org/10.5281/zenodo.25688329).

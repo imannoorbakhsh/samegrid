@@ -11,9 +11,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-NAMES = {"old": "old compare()", "new": "new compare()", "core": "core speed only",
+NAMES = {"old": "old compare()", "new": "new compare()", "new16": "new compare(), batch=16",
+         "core": "core speed only",
          "memory": "memory speed only"}
-COLOURS = {"old": "#c44e52", "new": "#4c72b0", "core": "#888888", "memory": "#dd8452"}
+COLOURS = {"old": "#c44e52", "new": "#4c72b0", "new16": "#55a868", "core": "#888888",
+           "memory": "#dd8452"}
 SWEEP_KEY = {"grid": "ny", "samples": "samples", "shuffles": "n_perm", "sigma": "sigma"}
 
 
@@ -23,7 +25,8 @@ def load(path):
     with path.open(newline="") as f:
         for r in csv.DictReader(f):
             x = {"compare": None, "sweep": SWEEP_KEY.get(r["setting"]), "workers": "workers",
-                 "blas": "blas_threads", "threads": "threads", "calibration": "workers"}[r["part"]]
+                 "blas": "blas_threads", "threads": "threads", "batch": "batch",
+                 "calibration": "workers"}[r["part"]]
             groups[r["part"], r["setting"], r["version"], float(r[x]) if x else 0].append(r)
     return groups
 
@@ -88,6 +91,16 @@ def sweep_table(groups):
     return lines
 
 
+def batch_table(groups):
+    lines = ["| Grid | Shuffles per batch | Seconds, median (range) | Added by the call (MB) |",
+             "|---|---|---|---|"]
+    for grid in sorted({k[1] for k in groups if k[0] == "batch"}):
+        for x, rows in pick(groups, "batch", grid)["new"].items():
+            lines.append(f"| {grid} | {x:.0f} | {spread(values(rows))} "
+                         f"| {median(values(rows, 'extra_mb')):.0f} |")
+    return lines
+
+
 def scaling_table(groups, part, header, setting=None):
     """Speedup against one worker or thread of the same version, and efficiency."""
     calls = part == "workers"
@@ -144,7 +157,7 @@ def write(folder, figure=Path("figures/scaling.png")):
     parts = {k[0] for k in groups}
     both = {k[2] for k in groups} >= {"old", "new"}
     machine = json.loads((folder / "machine.json").read_text())
-    packages = ", ".join(f"{k} {v}" for k, v in machine["packages"].items() if k != "samegrid")
+    packages = ", ".join(f"{k} {v}" for k, v in machine["packages"].items())
     foot = ["", f"{machine['cpu']}, Python {machine['python']}, {packages}."]
 
     def save(name, lines):
@@ -158,6 +171,8 @@ def write(folder, figure=Path("figures/scaling.png")):
             save("short", short)
     if "sweep" in parts and both:
         save("sweep", sweep_table(groups))
+    if "batch" in parts:
+        save("batch", batch_table(groups))
     for part, header in (("workers", "Workers"), ("blas", "BLAS threads"),
                          ("calibration", "Workers")):
         if part in parts:

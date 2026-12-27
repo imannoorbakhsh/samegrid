@@ -9,6 +9,7 @@ settings, so slow drift of the machine hits all of them. Linux only.
 compare      the two cases in workload.py, a new process for every run
 sweep        one setting grows, the others stay at the "cells" case
 workers      many separate calls shared by 1, 2, 4 and 8 processes, one BLAS thread each
+batch        shuffles per batch of the new version, on a small and on a big grid
 threads      one call of the new version with threads=1, 2, 4 and 8, one BLAS thread each
 blas         one process with 1, 2, 4 and 8 BLAS threads, and one per logical CPU, which is
              what OpenBLAS does when nobody sets a number
@@ -33,9 +34,9 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 from machine import facts, git  # noqa: E402
 
-FIELDS = ["part", "setting", "version", "samples", "ny", "nx", "sigma", "n_perm", "workers",
-          "threads", "blas_threads", "run", "seconds", "peak_mb", "extra_mb", "call_seconds",
-          "start_seconds", "calls", "t", "p"]
+FIELDS = ["part", "setting", "version", "samples", "ny", "nx", "sigma", "n_perm", "batch",
+          "workers", "threads", "blas_threads", "run", "seconds", "peak_mb", "extra_mb",
+          "call_seconds", "start_seconds", "calls", "t", "p"]
 WORKERS = (1, 2, 4, 8)
 SWEEP = {
     "grid": [{"shape": (s, s)} for s in (50, 100, 200, 300)],
@@ -58,6 +59,7 @@ def measured(part, setting, name, case, blas=1):
     return {"part": part, "setting": setting, "version": name, "samples": 2 * case["n"],
             "ny": case["shape"][0], "nx": case["shape"][1], "sigma": case["sigma"],
             "n_perm": case["n_perm"], "workers": 1, "blas_threads": blas,
+            "batch": case.get("batch", 64),
             "threads": case.get("threads", 1)} | r
 
 
@@ -73,6 +75,13 @@ def sweep_jobs(names):
             case = CASES["cells"] | change
             for name in names:
                 yield lambda s=setting, n=name, c=case: measured("sweep", s, n, c)
+
+
+def batch_jobs(names):
+    for side in (100, 300):
+        for batch in (4, 16, 64, 256) if "new" in names else ():
+            case = CASES["cells"] | {"shape": (side, side), "batch": batch}
+            yield lambda s=f"{side} x {side}", c=case: measured("batch", s, "new", c)
 
 
 def worker_jobs(names):
@@ -112,8 +121,8 @@ def calibration_jobs(names):
             yield lambda n=name, w=w: calibration(n, w, 0.1)
 
 
-PARTS = {"compare": (compare_jobs, 5), "sweep": (sweep_jobs, 3), "workers": (worker_jobs, 3),
-         "threads": (thread_jobs, 5), "blas": (blas_jobs, 3),
+PARTS = {"compare": (compare_jobs, 5), "sweep": (sweep_jobs, 3), "batch": (batch_jobs, 3),
+         "workers": (worker_jobs, 3), "threads": (thread_jobs, 5), "blas": (blas_jobs, 3),
          "calibration": (calibration_jobs, 3)}
 
 
@@ -128,7 +137,7 @@ def main():
     machine = facts() | {
         "threads_per_worker": "1, except in part blas",
         "python": sys.version.split()[0],
-        "packages": {p: version(p) for p in ("samegrid", "numpy", "scipy")},
+        "packages": {p: version(p) for p in ("numpy", "scipy")},
         "git_commit": git("rev-parse", "HEAD"),
         "uncommitted_inputs": git("status", "--porcelain", "--", "src", "bench").splitlines(),
         "load_before": os.getloadavg()}

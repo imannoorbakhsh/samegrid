@@ -96,6 +96,27 @@ def test_very_uneven_samples():
     assert_same(blocks, np.arange(10) >= 5, 2.0, n_perm=499)
 
 
+@pytest.mark.parametrize("seed", range(5))
+def test_uneven_samples_with_fractions(seed):
+    """Dividing all counts by 7 must not break ties, also when one sample is very large.
+
+    The old version fails this: it found group A as total minus B, which loses digits.
+    """
+    blocks = np.random.default_rng(seed).integers(0, 9, (6, 8, 8)).astype(float)
+    blocks[0] *= 1e9
+    one, two = (compare(b, np.arange(6) < 3, 1.0) for b in (blocks, blocks / 7))
+    assert one["p"] == two["p"]
+    assert abs(one["t"] - two["t"]) <= 1e-12
+
+
+@pytest.mark.parametrize("factor", [1e-320, 2e307])
+def test_counts_outside_the_number_range_are_an_error(factor):
+    """They used to give NaN and then the lowest possible p, a false discovery."""
+    blocks = np.random.default_rng(0).integers(0, 9, (6, 8, 8)) * factor
+    with pytest.raises(ValueError, match="too large or too small"):
+        compare(blocks, np.arange(6) >= 3, 1.0)
+
+
 def test_ties_are_counted_the_same():
     """With 3 against 3 there are 20 splits, so most shuffles tie with another one."""
     blocks = simulate_cells(np.random.default_rng(9), 6)

@@ -30,8 +30,8 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
             threads=1):
     """Permutation test on whole blocks (days, patients), not single points.
 
-    The result does not depend on batch or threads. NumPy can start its own threads as
-    well, which is slower here. Set OPENBLAS_NUM_THREADS=1 before you start Python.
+    batch and threads change the speed and not the result. Set OPENBLAS_NUM_THREADS=1 before
+    you start Python, else NumPy also starts one thread per CPU, and that can be slower.
     """
     blocks = np.asarray(blocks, dtype=np.float64)
     if blocks.ndim != 3:
@@ -41,7 +41,6 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
     is_b = np.asarray(is_b, dtype=bool)
     stratum = np.zeros(len(is_b)) if stratum is None else np.asarray(stratum)
     rng = np.random.default_rng(seed)
-    total = blocks.sum(axis=0)
 
     # Draw every shuffle first, so batch size cannot change the result.
     labels = np.tile(is_b, (n_perm, 1))
@@ -49,8 +48,8 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
         idx = np.flatnonzero(stratum == s)
         labels[:, idx] = rng.permuted(labels[:, idx], axis=1)
 
-    b = np.tensordot(is_b[None].astype(np.float64), blocks, axes=1)
-    observed = (density(b, sigma) - density(total - b, sigma))[0]
+    b, a = (np.tensordot(group[None].astype(np.float64), blocks, axes=1) for group in (is_b, ~is_b))
+    observed = (density(b, sigma) - density(a, sigma))[0]
     t_obs = 0.5 * np.abs(observed).sum()
 
     # Smoothing a sum of maps equals summing smoothed maps. So smooth each sample once.
@@ -63,6 +62,8 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
         with ThreadPoolExecutor(threads) as pool:
             ts = list(pool.map(lambda part: shuffled_t(smooth, part), parts))
     t_perm = np.concatenate(ts)
+    if np.isnan(t_obs) or np.isnan(t_perm).any():  # else every comparison is false and p too low
+        raise ValueError("counts are too large or too small")
     p = (1 + (t_perm >= t_obs - 1e-12).sum()) / (1 + n_perm)
     return {"t": float(t_obs), "p": float(p), "diff": observed}
 

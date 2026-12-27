@@ -2,6 +2,12 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.6.3
+
+27 December 2026
+
+Rewrote the README and simplified the docs. No code or results changed.
+
 ## 0.6.2
 
 27 December 2026

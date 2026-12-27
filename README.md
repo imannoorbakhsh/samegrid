@@ -157,7 +157,7 @@ Set your own account and partition in the Slurm script first. It was tested on a
 
 ## Use of AI
 
-I set the goal, directed the work and decided what to publish. AI agents (Claude and Pi) drafted the plan and wrote most of the code and text. The checks are automated: random tests in CI, the new code against the old, every possible split counted for a small case, and every published result rebuilt from scratch. No outside expert has reviewed it.
+I set the goal, directed the work and decided what to publish. AI agents (Claude and Pi) drafted the plan and wrote most of the code and text. The checks are automated: random tests in CI, the new code against the old, every possible split counted for a small case, and the simulation and real-cell results rebuilt and compared with the published ones. No outside expert has reviewed it.
 
 ## License
 

@@ -16,6 +16,11 @@ jobs:
       - run: >-
           uv export --frozen --all-groups --all-extras --no-emit-project
           --output-file "$RUNNER_TEMP/locked.txt" --quiet
+      # Ignored: CVE-2026-137940 in pillow. Dividing by -1 in PIL.ImageMath can crash on a
+      # crafted image. Neither samegrid nor any other locked package uses ImageMath, and
+      # samegrid opens no images. It only writes its own figures. There was no fixed pillow on
+      # 27 December 2026. Remove --ignore-vuln once there is one, and upgrade pillow.
       - run: >-
           uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/locked.txt"
           --disable-pip --require-hashes --desc
+          --ignore-vuln CVE-2026-137940

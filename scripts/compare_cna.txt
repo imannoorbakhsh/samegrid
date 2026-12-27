@@ -38,7 +38,6 @@ pyparsing==3.3.4
 python-dateutil==4.0.0
 python-dotenv==1.2.5
 pyyaml==6.0.5
--e file:///mnt/c/Users/Iman%20Noorbakhsh/Desktop/Projects%20done%20quick/RSE
 scanpy==1.12.6
 scikit-learn==1.10.0
 scipy==1.18.1

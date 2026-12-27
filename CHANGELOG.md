@@ -1,8 +1,10 @@
 # Changelog
 
-Taken from the git history. All tagged versions are from 23 December 2026.
+Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
-## Unreleased, will be 0.5.0
+## 0.5.0
+
+27 December 2026
 
 - `compare()` smooths each sample once and not every shuffle. Published p-values and t values are unchanged. Times are in `docs/performance.md`.
 - `compare()` has a new argument `threads`. The default is 1 and the result does not depend on it.
@@ -23,7 +25,7 @@ Taken from the git history. All tagged versions are from 23 December 2026.
 - `just` commands for the demo, tests, container and documentation.
 - A demo on made-up data, also run inside the Docker image in CI.
 - mypy in CI and a pre-commit hook for ruff.
-- Documentation site with a page on data handling. It is built in CI and not published.
+- Documentation site with a page on data handling. It is built in CI.
 - README explains the ship table and the speed table. A correction is added to the real cell design.
 
 ## 0.3.0

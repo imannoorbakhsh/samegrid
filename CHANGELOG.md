@@ -2,6 +2,18 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.6.1
+
+27 December 2026
+
+No change to `compare()` or to the published results.
+
+- README and docs give the real numbers for uneven cells per patient, also next to the p-value of the real cells.
+- New runs support the likely cause: the cell number goes with the group. Numbers spread at random over both groups gave no wrong rates.
+- Two workarounds before `compare()` were tested. Giving every patient the same total gave the right false alarm rate in all 6 settings, and so did downsampling. This is documentation only.
+- README says that samegrid and CNA were similar on this data, that CNA saw only 2D positions and that Milo was not run.
+- All CNA runs were repeated once in a new environment. Every p-value is the same.
+
 ## 0.6.0
 
 27 December 2026

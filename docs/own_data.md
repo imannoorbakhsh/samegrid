@@ -2,6 +2,10 @@
 
 {{ readme: Your own data }}
 
+## Cells per patient
+
+Count the cells of each patient before you test. If one group has clearly more cells per patient, the p-value can be wrong. See [uneven cell numbers](uneven_cells_results.md) for one line of code that helped in the tests.
+
 ## Columns of the CSV file
 
 | Column | Meaning |

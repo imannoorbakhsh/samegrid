@@ -1,0 +1,38 @@
+{
+ "control": [
+  858,
+  2738,
+  1723,
+  461,
+  517,
+  1879,
+  2108,
+  2031
+ ],
+ "stimulated": [
+  1166,
+  2352,
+  1635,
+  647,
+  525,
+  1464,
+  2026,
+  2549
+ ],
+ "p_control_vs_stimulated": {
+  "none": 0.0082,
+  "equal totals": 0.0082,
+  "downsampling": 0.0082
+ },
+ "alarms_35_splits": {
+  "none": 1,
+  "equal totals": 1,
+  "downsampling": 1
+ },
+ "kept_control_only": 461,
+ "kept_both": 461,
+ "split_cell_ratio": [
+  1.002439024390244,
+  2.4602416409103682
+ ]
+}

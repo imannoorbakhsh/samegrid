@@ -10,6 +10,7 @@ from samegrid.core import compare, simulate_cells
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import calibration_sizes  # noqa: E402
 import spike_in  # noqa: E402
+import uneven_cells  # noqa: E402
 from comparison_tables import predicted  # noqa: E402
 from shuffled_t import shuffled_values  # noqa: E402
 
@@ -65,3 +66,33 @@ def test_shuffled_values_are_those_of_compare():
     values = shuffled_values(blocks, is_b, 2.0, stratum, 199, 5)
     r = compare(blocks, is_b, 2.0, stratum=stratum, n_perm=199, seed=5)
     assert (1 + (values >= r["t"] - 1e-12).sum()) / 200 == r["p"]
+
+
+def test_workarounds_do_what_the_design_says():
+    rng = np.random.default_rng(6)
+    blocks = np.concatenate([calibration_sizes.make_patients(rng, 2, c, 10.0, 0.7)
+                             for c in (150, 900)])
+    even = uneven_cells.equal_totals(blocks)
+    np.testing.assert_allclose(even.sum(axis=(1, 2)), 1)
+    np.testing.assert_allclose(even * blocks.sum(axis=(1, 2), keepdims=True), blocks)
+    fewer = uneven_cells.downsample(blocks, rng)
+    assert (fewer.sum(axis=(1, 2)) == blocks.sum(axis=(1, 2)).min()).all()
+    assert (fewer <= blocks).all() and (fewer == np.rint(fewer)).all()
+    blocks[0] = 0
+    blocks[0, 5, 5] = 99
+    with pytest.raises(ValueError, match="not applicable"):
+        uneven_cells.downsample(blocks, rng)
+
+
+def test_cell_numbers_of_the_uneven_runs():
+    rng = np.random.default_rng(7)
+    assert uneven_cells.cells_per_patient("200 vs 1000", 2, rng).tolist() == [200, 200, 1000, 1000]
+    half = uneven_cells.cells_per_patient("half and half", 4, rng)
+    assert half[:4].sum() == half[4:].sum() == 4400
+    assert uneven_cells.cells_per_patient("random", 4, rng).sum() == 8800
+
+
+def test_expected_rates_in_the_design():
+    assert uneven_cells.expected(4) == 1 / 35
+    assert uneven_cells.expected(8) == 321 / 6435
+    assert uneven_cells.expected(16) == pytest.approx(0.05, abs=1e-7)

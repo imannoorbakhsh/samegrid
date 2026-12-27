@@ -21,11 +21,12 @@ RUNS, N_PERM, SEED, SIGMA, GRID = 1000, 999, 60, 2.0, 48
 CENTRES = np.array([[14, 14], [34, 16], [16, 34], [34, 34]], dtype=float)
 
 
-def make_patients(rng, n, cells, concentration, shift):
-    """Like simulate_cells() without a change, but the two kinds of variation can be set."""
+def make_patients(rng, n, cells, concentration, shift, effect=0.0):
+    """Like simulate_cells(), but the two kinds of variation can be set."""
     out = np.zeros((n, GRID, GRID))
     for patient in out:
-        mix = rng.dirichlet(np.full(4, concentration))
+        mix = (1 - effect) * rng.dirichlet(np.full(4, concentration))
+        mix[0] += effect
         kind = rng.choice(4, size=cells, p=mix)
         centre = CENTRES + rng.normal(0, shift, CENTRES.shape)
         xy = np.rint(centre[kind] + rng.normal(0, 2.5, (cells, 2))).astype(int)

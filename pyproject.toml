@@ -1,7 +1,7 @@
 [project]
 name = "samegrid"
-version = "0.6.1"
-description = "Test whether two density maps differ when each sample gives many points"
+version = "0.6.2"
+description = "Compare two groups on a single-cell or other 2D map by shuffling whole patients, not cells"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"

@@ -22,12 +22,13 @@ def _labels(values, name, n):
 
 
 def points_to_blocks(x, y, sample, group, bounds, shape=(48, 48), stratum=None, group_b=None):
-    """Return (blocks, is_b, stratum), with one block per sample and group.
+    """Count points on a grid. Returns (blocks, is_b, stratum) for compare().
 
-    bounds is (x_min, x_max, y_min, y_max). Choose it before you look at the groups.
-    shape is (rows, columns) of the grid. group_b names the second group. The default is
-    the one that sorts last. A sample in both groups needs a stratum, normally the
-    sample itself, so that its labels are only swapped within the sample.
+    There is one block per sample and group. x, y, sample, group and stratum have one value
+    per point. bounds is (x_min, x_max, y_min, y_max). Choose it before you look at the
+    groups. shape is (rows, columns) of the grid. group_b names the second group. The default
+    is the one that sorts last. A sample in both groups needs a stratum, normally the sample
+    itself, so that its labels are only swapped within the sample.
     """
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
     if x.ndim != 1 or x.shape != y.shape or len(x) == 0:
@@ -73,7 +74,10 @@ def points_to_blocks(x, y, sample, group, bounds, shape=(48, 48), stratum=None, 
 
 
 def lowest_p(is_b, stratum=None, n_perm=None):
-    """The lowest p that shuffling can reach with these samples.
+    """Return the lowest p that shuffling can reach with these samples.
+
+    is_b and stratum are those of compare(), one value per sample. With n_perm, the limit
+    from the number of shuffles counts too.
 
     If every stratum has equal halves, a split and its mirror give the same t, so two
     splits tie. compare() draws random shuffles, so its p can land slightly beside this.

@@ -2,6 +2,16 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.6.2
+
+27 December 2026
+
+No change to any result or to how the functions behave.
+
+- README rewritten to be easier to read.
+- Docstrings, comments and some internal names in the code are clearer.
+- README, documentation, package and citation file describe samegrid in the same way.
+
 ## 0.6.1
 
 27 December 2026

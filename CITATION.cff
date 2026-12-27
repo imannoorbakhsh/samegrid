@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: samegrid
-abstract: Tests whether two density maps differ when each sample gives many points, by shuffling whole samples.
+abstract: Compares two groups on a single-cell or other 2D map by shuffling whole patients or other samples, not single cells or points.
 type: software
 authors:
   - given-names: Iman
     family-names: Noorbakhsh
-version: 0.6.1
+version: 0.6.2
 date-released: "2026-12-27"
 license: MIT
 doi: 10.5281/zenodo.25688329

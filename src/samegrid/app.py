@@ -14,6 +14,7 @@ EXAMPLE = Path(__file__).parents[2] / "examples" / "example.csv"
 
 
 def draw(result):
+    """Return a figure with both group maps and their difference, from analyse()."""
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.5), layout="constrained")
     look = {"origin": "lower", "extent": result["bounds"], "aspect": "auto"}
     top = max(result["map_a"].max(), result["map_b"].max())
@@ -29,6 +30,7 @@ def draw(result):
 
 
 def show(data):
+    """Put the result for a CSV, given as bytes, on the page."""
     try:
         result = analyse(read_csv(data))
     except ValueError as err:

@@ -33,5 +33,11 @@ def on_files(files, config):
     return files
 
 
+def site_links(markdown):
+    """Links that work on GitHub from docs/, changed to links that work on the site."""
+    markdown = markdown.replace("](../figures/", "](figures/")
+    return re.sub(r"\]\(\.\./", f"]({SOURCE}", markdown)
+
+
 def on_page_markdown(markdown, **_):
-    return fill(markdown, (ROOT / "README.md").read_text(encoding="utf-8"))
+    return fill(site_links(markdown), (ROOT / "README.md").read_text(encoding="utf-8"))

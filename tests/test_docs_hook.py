@@ -7,7 +7,7 @@ import pytest
 pytest.importorskip("mkdocs")
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from docs_hook import SOURCE, fill  # noqa: E402
+from docs_hook import SOURCE, fill, site_links  # noqa: E402
 
 README = ("# t\n\nabout\n\n## One\n\n<!-- begin x -->\n| a |\n<!-- end -->\n\n"
           "[d](docs/d.md) [r](results/r.md)\n")
@@ -18,6 +18,11 @@ def test_sections_are_filled_and_links_fixed():
     assert "| a |" in out and "<!--" not in out
     assert "[d](d.md)" in out and f"[r]({SOURCE}results/r.md)" in out
     assert fill("{{ readme: intro }}", README) == "# t\n\nabout"
+
+
+def test_links_out_of_docs_work_on_the_site():
+    out = site_links("![m](../figures/m.png) [t](../results/t.md) [l](limits.md)")
+    assert out == f"![m](figures/m.png) [t]({SOURCE}results/t.md) [l](limits.md)"
 
 
 def test_every_page_uses_headings_that_exist():

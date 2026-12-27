@@ -1,0 +1,18 @@
+{
+ "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+ "logical_cpus": 22,
+ "system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+ "threads_per_worker": "1, except in part blas",
+ "python": "3.12.16",
+ "packages": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "git_commit": "ebfaa1b3b039ca9021768b7f055cd3514e577f8f",
+ "uncommitted_inputs": [],
+ "load_before": [
+  1.0185546875,
+  1.71142578125,
+  1.79296875
+ ]
+}

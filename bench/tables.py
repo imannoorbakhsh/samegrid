@@ -75,6 +75,23 @@ def compare_table(groups):
     return lines, short
 
 
+def sweep_range(groups):
+    """The smallest and largest speedup over all settings of the sweep."""
+    gains = []
+    for setting in SWEEP_KEY:
+        data = pick(groups, "sweep", setting)
+        gains += [median(values(data["old"][x])) / median(values(data["new"][x]))
+                  for x in data["old"]]
+    return (f"With other grids, sample numbers, shuffles and smoothing it was {min(gains):.0f}x "
+            f"to {max(gains):.0f}x.")
+
+
+def calibration_gain(groups):
+    data = pick(groups, "calibration")
+    gain = median(values(data["old"][1])) / median(values(data["new"][1]))
+    return f"With one worker, the new version makes the whole calibration {gain:.2f}x faster."
+
+
 def sweep_table(groups):
     lines = ["| What grows | Value | Old (s) | New (s) | Speedup | Same p |",
              "|---|---|---|---|---|---|"]
@@ -134,6 +151,8 @@ def plot(groups, out):
                title=f"More {'grid cells' if setting == 'grid' else setting}")
         ax.set_xticks(xs, [f"{x:.0f}" for x in xs])
         ax.minorticks_off()
+        if setting == "samples":
+            ax.set_yticks([0.2, 0.5, 1, 2, 5], ["0.2", "0.5", "1", "2", "5"])
         ax.grid(alpha=0.3)
     axes[0, 0].legend(frameon=False)
     ax = axes[1, 1]
@@ -168,7 +187,7 @@ def write(folder, figure=Path("figures/scaling.png")):
         full, short = compare_table(groups)
         save("compare", full + foot)
         if both:
-            save("short", short)
+            save("short", short + (["", sweep_range(groups)] if "sweep" in parts else []))
     if "sweep" in parts and both:
         save("sweep", sweep_table(groups))
     if "batch" in parts:
@@ -176,7 +195,8 @@ def write(folder, figure=Path("figures/scaling.png")):
     for part, header in (("workers", "Workers"), ("blas", "BLAS threads"),
                          ("calibration", "Workers")):
         if part in parts:
-            save(part, scaling_table(groups, part, header))
+            extra = ["", calibration_gain(groups)] if part == "calibration" and both else []
+            save(part, scaling_table(groups, part, header) + extra)
     if "threads" in parts:
         save("threads_cells", scaling_table(groups, "threads", "Threads", "cells"))
         save("threads_large", scaling_table(groups, "threads", "Threads", "large"))

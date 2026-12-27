@@ -1,8 +1,8 @@
-    55.13%  [.] NI_Correlate1D                                                                                                                                     -      -
-     7.80%  [.] NI_LineBufferToArray                                                                                                                               -      -
-     7.68%  [.] NI_ArrayToLineBuffer                                                                                                                               -      -
-     5.03%  [.] DOUBLE_divide_X86_V3                                                                                                                               -      -
-     4.02%  [.] DOUBLE_subtract_X86_V3                                                                                                                             -      -
-     2.69%  [.] dgemm_kernel_HASWELL                                                                                                                               -      -
-     2.67%  [.] 0x0000000000197e47                                                                                                                                 -      -
-     2.59%  [.] DOUBLE_pairwise_sum                                                                                                                                -      -
+    56.25%  [.] NI_Correlate1D
+     8.05%  [.] NI_LineBufferToArray
+     7.32%  [.] NI_ArrayToLineBuffer
+     5.07%  [.] DOUBLE_divide_X86_V3
+     3.89%  [.] DOUBLE_subtract_X86_V3
+     3.04%  [.] DOUBLE_pairwise_sum
+     2.62%  [.] 0x0000000000197e47
+     2.60%  [.] dgemm_kernel_HASWELL

@@ -1,0 +1,9 @@
+new.folded: 1182 samples in compare(), by innermost function
+ 43.1%  dgemm_kernel_HASWELL (libscipy_openblas64_.so)
+ 14.5%  dgemm_beta_HASWELL (libscipy_openblas64_.so)
+ 14.3%  DOUBLE_absolute (_multiarray_umath.so)
+ 14.2%  DOUBLE_pairwise_sum (_multiarray_umath.so)
+  3.6%  dgemm_itcopy_HASWELL (libscipy_openblas64_.so)
+  0.8%  permuted (_generator.so)
+  0.6%  NI_Correlate1D (_nd_image.so)
+  0.5%  ufunc_generic_fastcall (_multiarray_umath.so)

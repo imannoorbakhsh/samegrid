@@ -10,7 +10,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 out=results/bench
 svg=docs/flame
 calls=${CALLS:-8}
-versions=${VERSIONS:-old new}
+versions=${VERSIONS-old new}  # empty: only draw the difference again
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out" "$svg"
@@ -22,7 +22,6 @@ for v in $versions; do
   uvx py-spy record --native --function --rate 400 --format raw -o "$tmp/$v.raw" \
     -- "$(which python)" bench/loop.py "$v" cells "$calls"
   python bench/clean_stacks.py "$tmp/$v.raw" "$out/$v.folded" | tee "$out/$v.shares.txt"
-  python bench/clean_stacks.py "$tmp/$v.raw" "$tmp/$v.aligned" --align > /dev/null
   "$FLAMEGRAPH/flamegraph.pl" --title "$(title "$v")" --width 1000 --hash \
     "$out/$v.folded" > "$svg/$v.svg"
   if [ -n "${PERF:-}" ]; then
@@ -34,8 +33,13 @@ for v in $versions; do
   fi
 done
 
-if [ "$versions" = "old new" ]; then
-  "$FLAMEGRAPH/difffolded.pl" -n "$tmp/old.aligned" "$tmp/new.aligned" \
-    | "$FLAMEGRAPH/flamegraph.pl" --title "Change in share of time, old to new" --width 1000 \
-    > "$svg/diff.svg"
-fi
+# -n, because the new version is faster and has fewer samples.
+for v in old new; do
+  python bench/clean_stacks.py "$out/$v.folded" "$tmp/$v.aligned" --align > /dev/null
+done
+"$FLAMEGRAPH/difffolded.pl" -n "$tmp/old.aligned" "$tmp/new.aligned" \
+  | "$FLAMEGRAPH/flamegraph.pl" --title "Change in share of time, widths from the new version" \
+    --width 1000 > "$svg/diff.svg"
+"$FLAMEGRAPH/difffolded.pl" -n "$tmp/new.aligned" "$tmp/old.aligned" \
+  | "$FLAMEGRAPH/flamegraph.pl" --title "Change in share of time, widths from the old version" \
+    --width 1000 --negate > "$svg/diff_old.svg"

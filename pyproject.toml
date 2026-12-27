@@ -1,6 +1,6 @@
 [project]
 name = "samegrid"
-version = "0.4.0"
+version = "0.5.0"
 description = "Test whether two density maps differ when each sample gives many points"
 readme = "README.md"
 license = "MIT"

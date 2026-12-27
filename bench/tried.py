@@ -36,23 +36,28 @@ def chunks(smooth, totals, labels, cells):
 
 @numba.njit(fastmath=True)
 def loops(smooth, w, cells):
-    """Four samples per pass over the cells, so each value is loaded and stored less often."""
+    """Four samples per pass over the cells, so each value is loaded and stored less often.
+
+    The rows are cut out one by one. Cutting out a block of rows first hides from Numba that
+    each row is contiguous, and that was slower.
+    """
     n = w.shape[1]
     t, buffer = np.zeros(len(w)), np.empty(cells)
     for start in range(0, smooth.shape[1], cells):
-        s = smooth[:, start:start + cells]
-        d = buffer[:s.shape[1]]
+        stop = min(start + cells, smooth.shape[1])
+        d = buffer[:stop - start]
         for i in range(len(w)):
             d[:] = 0
             k = 0
             while k + 4 <= n:
                 w0, w1, w2, w3 = w[i, k], w[i, k + 1], w[i, k + 2], w[i, k + 3]
-                s0, s1, s2, s3 = s[k], s[k + 1], s[k + 2], s[k + 3]
+                s0, s1 = smooth[k, start:stop], smooth[k + 1, start:stop]
+                s2, s3 = smooth[k + 2, start:stop], smooth[k + 3, start:stop]
                 for j in range(len(d)):
                     d[j] += w0 * s0[j] + w1 * s1[j] + w2 * s2[j] + w3 * s3[j]
                 k += 4
             while k < n:
-                w0, s0 = w[i, k], s[k]
+                w0, s0 = w[i, k], smooth[k, start:stop]
                 for j in range(len(d)):
                     d[j] += w0 * s0[j]
                 k += 1

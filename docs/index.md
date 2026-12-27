@@ -8,6 +8,6 @@
 
 {{ readme: Simulations }}
 
-## Real ships
+## Performance
 
-{{ readme: Real ships }}
+{{ readme: Performance }}

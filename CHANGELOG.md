@@ -2,7 +2,16 @@
 
 Taken from the git history. All tagged versions are from 23 December 2026.
 
-## 0.4.0, not tagged yet
+## Unreleased, will be 0.5.0
+
+- `compare()` smooths each sample once and not every shuffle. Published p-values and t values are unchanged. Times are in `docs/performance.md`.
+- `compare()` has a new argument `threads`. The default is 1 and the result does not depend on it.
+- `compare()` stops if `blocks` is not a stack of maps.
+- Parity tests against the old version, which is kept in `bench/reference.py`.
+- Benchmarks and flamegraphs in `bench/`.
+- README shortened. The ship part is now in `docs/ships.md`.
+
+## 0.4.0, never tagged
 
 - Hypothesis tests for `compare()`. They found no bug.
 - `just` commands for the demo, tests, container and documentation.

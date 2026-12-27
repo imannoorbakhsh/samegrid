@@ -1,6 +1,6 @@
 # samegrid
 
-Are two density maps really different, or did you count the same patient 500 times?
+Do two groups of patients differ on a single-cell map, or did you count the same patient 500 times? samegrid tests this by shuffling whole patients, not cells.
 
 <!-- begin real_cells.md -->
 | Real cells | Naive test | samegrid | Lowest possible p for samegrid |
@@ -9,7 +9,7 @@ Are two density maps really different, or did you count the same patient 500 tim
 | Control only, 35 splits of 4 vs 4 patients | 35 of 35 alarm | 1 of 35 alarm | 0.0286 |
 <!-- end -->
 
-These are real blood cells from 8 lupus patients ([Kang et al. 2018](https://doi.org/10.1038/nbt.4042), GEO GSE96583). An alarm is p at or below 0.05. In the second row all cells are untreated, so a good test should rarely alarm. The naive test shuffles cells and alarms on every split. samegrid shuffles patients. Its 1 alarm in 35 is fixed by arithmetic and is not evidence that it works. The simulations below test that.
+These are real blood cells from 8 lupus patients ([Kang et al. 2018](https://doi.org/10.1038/nbt.4042), GEO GSE96583). An alarm is p at or below 0.05. In the second row all cells are untreated, so a good test should rarely alarm. The naive test shuffles cells and alarms on every split. The 1 alarm in 35 from samegrid is fixed by arithmetic and is not evidence that it works. The simulations below test that.
 
 ![Real cells](figures/real_cells.png)
 
@@ -28,15 +28,15 @@ The two conditions were loaded separately, so the first row cannot tell the stim
 | ships_shift4 | 300 | 100.0% | 99.7% (98.1% to 99.9%) |
 <!-- end -->
 
-null = nothing changed. 15pct and 30pct = share of cells moved to one cell type. shift2 and shift4 = one lane moved by 2 or 4 grid cells.
+null = nothing changed. 15pct and 30pct = share of cells moved to one cell type. The ships are simulated too, with one lane moved by 2 or 4 grid cells.
 
-With no change, a good test should alarm about 5% of the time. With a real change, more alarms are better. samegrid misses many of the small changes.
+With no change, a good test alarms about 5% of the time. With a real change, more alarms are better. samegrid misses many small changes.
 
 ![False alarms](figures/false_alarms.png)
 
 ## The mistake
 
-Cells from one patient are alike, and so are positions from one ship. A test that treats them as independent finds differences that are not there. samegrid shuffles whole patients or whole days. [Squair et al. 2021](https://doi.org/10.1038/s41467-021-25960-2) describe the same problem in single-cell studies.
+Cells from one patient are alike. A test that treats them as independent finds differences that are not there. [Squair et al. 2021](https://doi.org/10.1038/s41467-021-25960-2) describe this problem in single-cell studies.
 
 ## Quick start
 
@@ -49,7 +49,7 @@ uv sync
 uv run just demo
 ```
 
-The demo uses made-up data and takes under a minute. To make the full simulation table:
+The demo uses made-up data. To make the full simulation table:
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -59,7 +59,7 @@ uv run python -m samegrid.summarise
 
 Add `--scale 0.02` to the first Python command for a quick check.
 
-To rebuild the simulations and the real-cell result and check them against the published numbers:
+To rebuild the simulations and the real-cell result and compare them with the published numbers:
 
 ```bash
 uv run --group workflow snakemake --cores 4
@@ -80,7 +80,9 @@ blocks, is_b, stratum = from_anndata(
 print(compare(blocks, is_b, sigma=2.0, stratum=stratum)["p"])
 ```
 
-Replace the file and column names with your own. Use `stratum_key` when the same patients are in both groups. Choose `bounds` and `sigma` before you compare the groups. For other data, `blocks` is an array of counts with shape (samples, y, x).
+Use `stratum_key` when the same patients are in both groups. Choose `bounds` and `sigma` before you compare the groups. For other data, `blocks` is an array of counts with shape (samples, y, x).
+
+Set `OPENBLAS_NUM_THREADS=1` first, or NumPy starts a thread for every CPU, which was slower here. To use more cores, add `threads=4`.
 
 A small app for CSV files runs on your own computer and does not save the file.
 
@@ -90,38 +92,22 @@ uv run --extra app streamlit run src/samegrid/app.py
 
 ![The app with made-up data](figures/app.png)
 
-## Real ships
+The same test was used on [real ship traffic](docs/ships.md).
 
-New routes started in Kattegat on 1 July 2020. The table compares 3-30 June with 1-28 July in that year and two others. t is 0 for equal maps and 1 for maps that do not overlap. The p-values come from shuffling days within weekdays, or whole weeks. "Within" compares the first and second half of a month.
+## Performance
 
-<!-- begin control_years.md -->
-| Year | Days | Ships per day, median (range) | June vs July t | p, days | p, weeks | Within June t | Within July t |
-|---|---|---|---|---|---|---|---|
-| 2019 | 56 | 391 (332 to 445) | 0.026 | 0.2070 | 0.3672 | 0.033 | 0.034 |
-| 2020 | 56 | 371 (315 to 430) | 0.124 | 0.0001 | 0.0289 | 0.041 | 0.046 |
-| 2021 | 56 | 386 (337 to 468) | 0.033 | 0.0153 | 0.0593 | 0.047 | 0.038 |
+`compare()` used to smooth two maps for every shuffle. Now it smooths each sample once, and a matrix multiplication gives the shuffled maps. One thread, 9999 shuffles:
+
+<!-- begin bench/short.md -->
+| Made-up cells | Before | After | Speedup | Same p |
+|---|---|---|---|---|
+| 16 samples, 100 x 100 grid | 5.0 s | 0.25 s | 20x | yes |
+| 56 samples, 190 x 110 grid | 9.0 s | 1.14 s | 8x | yes |
+
+With other grids, sample numbers, shuffles and smoothing it was 5x to 25x.
 <!-- end -->
 
-The June to July difference is clearly larger in 2020 than in 2019 and 2021. This fits an effect of the new routes but does not prove it, because COVID also affected 2020.
-
-![Difference per year](figures/control_years.png)
-
-The [design](docs/control_years.md) was written before the 2019 and 2021 data was downloaded. See also the [2020 map](figures/ships_month.png) and the [full table](results/control_years_full.md). Source: AIS data from the Danish Maritime Authority. `uv run --all-groups snakemake --cores 4 ships` repeats this and downloads over 77 GB.
-
-## Speed
-
-<!-- begin speedup.md -->
-| Workers | Median time (s) | Speedup |
-|---|---|---|
-| 1 | 95.5 | 1.00x |
-| 2 | 50.3 | 1.90x |
-| 4 | 27.3 | 3.49x |
-| 8 | 15.2 | 6.30x |
-
-Intel(R) Core(TM) Ultra 9 185H, 3 runs each at `--scale 0.2`.
-<!-- end -->
-
-Time for a fifth of the simulations. The naive test takes [most of it](results/profile.txt).
+Every published p-value stayed the same. See the [flamegraphs, scaling and what did not help](docs/performance.md).
 
 ## Docker, Apptainer and Slurm
 

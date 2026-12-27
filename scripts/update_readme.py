@@ -1,4 +1,4 @@
-"""Copy the result tables into README.md. With --check, fail if README is out of date."""
+"""Copy the result tables into README.md and docs/. With --check, fail if one is out of date."""
 import argparse
 import re
 from pathlib import Path
@@ -16,9 +16,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    readme = Path("README.md")
-    old = readme.read_text(encoding="utf-8")
-    new = fill(old, Path("results"))
-    if args.check and new != old:
-        raise SystemExit("README.md does not match results/. Run scripts/update_readme.py")
-    readme.write_text(new, encoding="utf-8", newline="\n")
+    for page in [Path("README.md"), *sorted(Path("docs").glob("*.md"))]:
+        old = page.read_text(encoding="utf-8")
+        new = fill(old, Path("results"))
+        if args.check and new != old:
+            raise SystemExit(f"{page} does not match results/. Run scripts/update_readme.py")
+        if new != old:
+            page.write_text(new, encoding="utf-8", newline="\n")

@@ -187,6 +187,8 @@ def tables():
               and not rate(p)[1] <= expected(n) <= rate(p)[2]]
     lines += ["", f"1. Intervals without the expected rate, of the 12 with 200 vs 200 or random "
                   f"numbers: {len(missed)}."]
+    outside = {s: sum(not rate(check[n, v, s])[1] <= expected(n) <= rate(check[n, v, s])[2]
+                      for n, v in product(SIZES, cal.VARIATION)) for s in SPREADS}
     differs, steps = [], []
     for n, v in ((4, "low"), (8, "high"), (16, "high")):
         k = [sum(x <= 0.05 for x in check[n, v, s]) for s in SPREADS[:4]]
@@ -197,6 +199,8 @@ def tables():
         lines.append(f"2. {n} vs {n}, {v} variation: 200 vs 2000 against 200 vs 200, Fisher "
                      f"p = {p:.2g}. 3. Same direction at every step: "
                      f"{'yes' if steps[-1] else 'no'}.")
+    lines += ["", "Settings, of 6, where the interval misses the expected rate: "
+              + ", ".join(f"{k} in {v}" for k, v in outside.items()) + "."]
     supported = len(missed) <= 1 and all(differs) and all(steps)
     lines += ["", f"By the rule in the design, the hypothesis is "
                   f"{'supported' if supported else 'not supported'}."]

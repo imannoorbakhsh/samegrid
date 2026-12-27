@@ -15,6 +15,7 @@ nav:
   - Your own data: own_data.md
   - The method: method.md
   - Other methods and calibration: comparison_results.md
+  - Uneven cell numbers: uneven_cells_results.md
   - Performance: performance.md
   - Real ships: ships.md
   - Limits: limits.md
@@ -23,3 +24,4 @@ nav:
       - Real cells: real_cells.md
       - Control years: control_years.md
       - Comparison and calibration: comparison.md
+      - Uneven cell numbers: uneven_cells.md

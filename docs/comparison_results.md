@@ -4,7 +4,7 @@ The [design](comparison.md) was committed before these runs. It also says which 
 
 ## The bad news first
 
-- **Cell numbers can break the test.** If the patients of one group have ten times more cells than those of the other, samegrid gives too many false alarms with 4 against 4 similar patients. With larger groups of very different patients it almost never alarms, so it would probably miss real changes too.
+- **Cell numbers can break the test.** If the patients of one group have ten times more cells than those of the other, samegrid gives too many false alarms with 4 against 4 similar patients. With larger groups of very different patients it almost never alarms, so it would probably miss real changes too. Every patient of one group had 200 cells and every patient of the other 2000. [More runs and a workaround](uneven_cells_results.md).
 - **Four patients per group are not enough.** In real cells, samegrid rarely found a change of 20% of the cells or less.
 - **3 against 3 patients can never give an alarm.**
 
@@ -34,7 +34,7 @@ The [design](comparison.md) was committed before these runs. It also says which 
 "Low" and "high" say how much patients differ from each other. 1000 runs each, 999 shuffles per run. "Expected" follows from the number of possible splits and holds if group labels could be swapped freely. "Cautious" means that the interval lies fully below 5%.
 
 - **Equal cell numbers:** the alarm rate is as expected for every size and both kinds of variation.
-- **Cell numbers tied to the group:** the rate can be wrong in both directions. With 4 against 4 and low variation there are too many false alarms. The patients of the small group have noisier maps, and that noise looks like a difference. With high variation the test becomes very cautious for 8 and 16 patients. The few cells of one group then hardly count when groups are mixed, so the shuffled differences are large. These two explanations were not tested.
+- **Cell numbers tied to the group:** the rate can be wrong in both directions. With 4 against 4 and low variation there are too many false alarms. The patients of the small group have noisier maps, and that noise looks like a difference. With high variation the test becomes very cautious for 8 and 16 patients. The few cells of one group then hardly count when groups are mixed, so the shuffled differences are large. Later runs [support that the cause is cell numbers tied to the group](uneven_cells_results.md), but not these details.
 
 <!-- begin comparison/lowest_p.md -->
 | Patients | Lowest possible p, all splits | Lowest possible p, 999 shuffles |
@@ -66,7 +66,7 @@ Both used 999 shuffles. The sign test looks only at the datasets where the tools
 
 - **False alarms:** both stay near 5%, and there is no clear difference.
 - **Detection:** samegrid found the 15% change more often. With 30%, both found almost all.
-- **Do not read this as "samegrid is better than CNA".** The simulated data was made for samegrid, by the author of samegrid: a 2D map, where whole cell types grow or shrink. CNA had to work with a graph of 2D positions, and it is made for expression data with more dimensions. It also answers more, as the [design](comparison.md) explains.
+- **Do not read this as "samegrid is better than CNA".** The simulated data was made for samegrid, by the author of samegrid: a 2D map, where whole cell types grow or shrink. CNA saw only 2D positions, and it is made for expression data with more dimensions. Milo was not run, because CNA worked. It also answers more, as the [design](comparison.md) explains.
 - **Kang control cells:** a perfect ranking gives 1 alarm in 35 for samegrid by arithmetic, and the published run with 9999 shuffles has exactly 1. With 999 shuffles there are 2, because the p-value of the second split is 0.057 in theory and landed just below 0.05. This is the noise of random shuffles, not a finding.
 
 ### Time
@@ -81,6 +81,20 @@ Median of 10 runs, one thread, 999 shuffles. Intel(R) Core(TM) Ultra 9 185H, cna
 <!-- end -->
 
 "Graph ready" leaves out building the graph of similar cells, which many analyses already have. CNA also works out which cells are behind the result. samegrid does not, so the times are for different amounts of work.
+
+### Repeated once
+
+All CNA runs were done a second time, in a new environment made from [the pinned package list](../scripts/compare_cna.txt), on the same computer. The p-values are compared as written in the files, with all their decimals.
+
+<!-- begin comparison/cna_repeat.md -->
+| Data | Runs | Same p-value | Largest difference | Alarms, published | Alarms, repeated |
+|---|---|---|---|---|---|
+| Simulated cells | 1600 | 1600 | 0 | 514 | 514 |
+| Kang control cells | 35 | 35 | 0 | 1 | 1 |
+| Spike-in | 525 | 525 | 0 | 201 | 201 |
+<!-- end -->
+
+This environment is outside `uv.lock`. Neither the tests in CI nor the security audit cover it.
 
 ## Known change in real cells
 
@@ -115,7 +129,7 @@ uv run python scripts/spike_in.py
 uv run python scripts/shuffled_t.py
 ```
 
-CNA needs its own environment. The commands are at the top of `scripts/compare_cna.py`, and the exact packages are in `scripts/compare_cna.txt`. Then:
+CNA needs its own environment, outside `uv.lock`. The commands are at the top of `scripts/compare_cna.py`, and the exact packages are in `scripts/compare_cna.txt`. Then:
 
 ```bash
 uv run python scripts/comparison_tables.py

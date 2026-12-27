@@ -1,46 +1,75 @@
 name: ci
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
+    name: test (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
-    env: {OMP_NUM_THREADS: "1", OPENBLAS_NUM_THREADS: "1"}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.12", without: ""}
+          - {python: "3.13", without: ""}
+          # The locked immutables, which Snakemake needs, has no wheel for 3.14 and newer.
+          - {python: "3.14", without: "--no-group workflow"}
+          # The locked h5py and numcodecs, which anndata needs, have no wheel for 3.15.
+          - {python: "3.15", without: "--no-group workflow --no-extra anndata"}
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      UV_PYTHON: ${{ matrix.python }}
+      UV_NO_SYNC: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --all-groups --all-extras
-      - run: uv run --all-groups --all-extras ruff check .
-      - run: uv run --all-groups --all-extras mypy
-      - run: uv run --all-groups --all-extras pytest
-      - run: uv run python scripts/update_readme.py --check
-      - run: uv run --all-groups snakemake --dry-run --cores 1
-      - run: uv run --all-groups snakemake --dry-run --cores 1 ships
-      - run: uv run python -m samegrid.calibrate --scale 0.02 --workers 2
-      - run: uv run python -m samegrid.summarise
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
+      - run: uv sync --frozen --all-groups --all-extras ${{ matrix.without }}
+      - run: uv run pytest --cov=src/samegrid --cov-report=term-missing
+      # The other checks do not depend on the Python version, so once is enough.
+      - if: matrix.python == '3.12'
+        run: |
+          uv run ruff check .
+          uv run mypy
+          uv run python scripts/update_readme.py --check
+          uv run snakemake --dry-run --cores 1
+          uv run snakemake --dry-run --cores 1 ships
+          uv run python -m samegrid.calibrate --scale 0.02 --workers 2
+          uv run python -m samegrid.summarise
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
+      - run: uv build  # makes the sdist, then the wheel from the sdist
+      - run: uv venv "$RUNNER_TEMP/clean"
+      - run: uv pip install --python "$RUNNER_TEMP/clean" dist/*.whl
+      - run: '"$RUNNER_TEMP/clean/bin/python" -I scripts/check_wheel.py'
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - run: docker build -t samegrid .
       - run: docker run --rm samegrid
       - run: docker run --rm samegrid python -m samegrid.demo
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
       - run: uv sync --frozen --group docs
       - run: uv run --group docs mkdocs build --strict
       - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
         with: {path: site}
   publish-docs:
     # Runs only in a public repo that has GitHub Pages switched on.
     if: >-
       github.ref == 'refs/heads/main' && github.event_name == 'push' &&
       github.event.repository.visibility == 'public' && github.event.repository.has_pages
-    needs: [test, docs]
+    needs: [test, package, docs]
     runs-on: ubuntu-latest
     permissions: {pages: write, id-token: write}
     environment: github-pages
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5

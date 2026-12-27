@@ -13,3 +13,5 @@ __pycache__/
 .mypy_cache/
 site/
 .ruff_cache/
+.coverage
+dist/

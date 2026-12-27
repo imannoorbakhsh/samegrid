@@ -40,7 +40,7 @@ Cells from one patient are alike. A test that treats them as independent finds d
 
 ## Quick start
 
-You need Linux or WSL and [uv](https://docs.astral.sh/uv/).
+You need Linux or WSL and [uv](https://docs.astral.sh/uv/). CI tests Python 3.12 to 3.15, without Snakemake on 3.14 and 3.15 and without AnnData on 3.15.
 
 ```bash
 git clone https://github.com/imannoorbakhsh/samegrid

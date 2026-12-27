@@ -10,6 +10,11 @@ Taken from the git history. All tagged versions are from 23 December 2026.
 - p is now right for counts that are fractions when samples differ a lot in size. Before, rounding could break ties. Published counts are whole numbers and were not affected.
 - Parity tests against the old version, which is kept in `bench/reference.py`.
 - Benchmarks and flamegraphs in `bench/`.
+- Python 3.13, 3.14 and 3.15 are allowed and tested, next to 3.12. No locked version changed.
+- The source package holds only the package itself. Before, a local build could also pick up private working files.
+- CI builds the package, installs the wheel in a clean environment and reports test coverage. Actions are pinned to commits and have read-only rights.
+- Monthly Dependabot updates and a separate monthly check for known security problems.
+- `SECURITY.md` and `CONTRIBUTING.md`.
 - README shortened. The ship part is now in `docs/ships.md`.
 
 ## 0.4.0, never tagged

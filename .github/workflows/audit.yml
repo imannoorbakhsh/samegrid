@@ -1,0 +1,21 @@
+# Known security problems in the locked packages. Separate from ci, so that a new warning
+# about an old package does not make the tests fail.
+name: audit
+on:
+  schedule:
+    - cron: "23 5 1 * *"  # the first day of each month
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
+      - run: >-
+          uv export --frozen --all-groups --all-extras --no-emit-project
+          --output-file "$RUNNER_TEMP/locked.txt" --quiet
+      - run: >-
+          uvx pip-audit@2.10.1 --requirement "$RUNNER_TEMP/locked.txt"
+          --disable-pip --require-hashes --desc

@@ -4,7 +4,7 @@ version = "0.5.0"
 description = "Test whether two density maps differ when each sample gives many points"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12"
 dependencies = ["matplotlib", "numpy", "scipy"]
 
 [project.optional-dependencies]
@@ -12,7 +12,7 @@ anndata = ["anndata"]
 app = ["streamlit"]
 
 [dependency-groups]
-dev = ["hypothesis", "mypy", "pre-commit", "pytest", "ruff", "rust-just"]
+dev = ["hypothesis", "mypy", "pre-commit", "pytest", "pytest-cov", "ruff", "rust-just"]
 docs = ["mkdocs-material"]
 workflow = ["snakemake"]
 ships = ["polars", "pyproj", "remotezip"]
@@ -23,6 +23,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/samegrid"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "CHANGELOG.md", "CITATION.cff"]  # else local working files get in
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

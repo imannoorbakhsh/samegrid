@@ -12,7 +12,11 @@ SIGMA, SHAPE, N_PERM, SEED, ALPHA = 2.0, (48, 48), 9999, 7, 0.05
 
 
 def read_csv(data):
-    """Return the columns of a CSV given as bytes. Semicolons and decimal commas also work."""
+    """Read a CSV given as bytes. Returns {column name: list of values}.
+
+    It must have the columns in NEEDED and may have a stratum. Files with semicolons and
+    decimal commas also work. Anything else is a ValueError with a text for the user.
+    """
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -47,7 +51,10 @@ def read_csv(data):
 
 
 def pooled_bounds(x, y):
-    """The range of all points together, so the groups play no part in the grid."""
+    """Return (x_min, x_max, y_min, y_max) with a small margin, from the positions x and y.
+
+    It uses all points together, so the groups play no part in the choice of the grid.
+    """
     out = []
     for v in (np.asarray(x), np.asarray(y)):
         if not np.isfinite(v).all():
@@ -58,6 +65,7 @@ def pooled_bounds(x, y):
 
 
 def sentence(p, low):
+    """Return the result in words, from p and the lowest p that these samples can reach."""
     if low > ALPHA:
         return "There are too few samples to tell if the two maps differ."
     if p <= ALPHA:
@@ -67,7 +75,10 @@ def sentence(p, low):
 
 
 def warning(low, n_a, n_b):
-    """A warning about the number of samples, or None."""
+    """Return a warning about too few samples, or None.
+
+    low is the lowest possible p. n_a and n_b are the numbers of samples in the groups.
+    """
     if low > ALPHA:
         return (f"Too few samples: {n_a} against {n_b}. Even the largest possible difference "
                 f"cannot give a p below {low:.2f}.")
@@ -77,7 +88,10 @@ def warning(low, n_a, n_b):
 
 
 def analyse(columns, n_perm=N_PERM):
-    """Compare the two groups of a table from read_csv()."""
+    """Compare the two groups of a table from read_csv(). Returns a dict for the page.
+
+    The grid, smoothing and seed are fixed, so nobody can try settings until p is low.
+    """
     x, y = columns["x"], columns["y"]
     bounds = pooled_bounds(x, y)
     blocks, is_b, stratum = points_to_blocks(

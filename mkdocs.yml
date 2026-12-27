@@ -1,5 +1,5 @@
 site_name: samegrid
-site_description: Test whether two density maps really differ
+site_description: Compare two groups on a single-cell or other 2D map by shuffling whole patients, not cells
 site_url: https://imannoorbakhsh.github.io/samegrid/
 repo_url: https://github.com/imannoorbakhsh/samegrid
 hooks: [scripts/docs_hook.py]

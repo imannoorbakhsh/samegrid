@@ -19,6 +19,10 @@ SCENARIOS = [  # name, simulator, blocks per group, effect, repeats
 
 
 def one(job):
+    """Make one dataset and test it. Returns (scenario, p of naive_p(), p of compare()).
+
+    job is (scenario, "ships" or "cells", blocks per group, effect, random seed).
+    """
     name, kind, n, effect, seq = job
     rng = np.random.default_rng(seq)
     if kind == "ships":
@@ -32,6 +36,7 @@ def one(job):
 
 
 def main():
+    """Run one shard of the simulations and write its p-values as JSON."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--shard", type=int, default=0)

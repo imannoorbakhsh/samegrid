@@ -6,6 +6,7 @@ from pathlib import Path
 
 
 def wilson(k, n, z=1.96):
+    """Return the 95% Wilson interval (low, high) for a rate of k out of n."""
     p, d = k / n, 1 + z * z / n
     mid = (p + z * z / (2 * n)) / d
     half = z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5 / d
@@ -27,6 +28,7 @@ def load(folder="results/shards"):
 
 
 def main(folder="results/shards"):
+    """Print the table of alarm rates from the shards in a folder."""
     rows = load(folder)
     print("| Scenario | Repeats | Naive test | samegrid (95% interval) |")
     print("|---|---|---|---|")

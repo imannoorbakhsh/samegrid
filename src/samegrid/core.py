@@ -39,6 +39,8 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
         raise ValueError("counts must be finite and not negative")
     is_b = np.asarray(is_b, dtype=bool)
     stratum = np.zeros(len(is_b)) if stratum is None else np.asarray(stratum)
+    if is_b.shape != (len(blocks),) or stratum.size != len(blocks):
+        raise ValueError("is_b and stratum must have one value per sample")
     rng = np.random.default_rng(seed)
 
     # Draw every shuffle first, so batch size cannot change the result.
@@ -62,7 +64,8 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
         with ThreadPoolExecutor(threads) as pool:
             ts = list(pool.map(lambda part: shuffled_t(smooth, totals, part), parts))
     t_perm = np.concatenate(ts)
-    if np.isnan(t_obs) or np.isnan(t_perm).any():  # else every comparison is false and p too low
+    # An overflow gives NaN or an empty map, and then p is wrong and often too low.
+    if not np.isfinite(totals.sum()) or np.isnan(t_obs) or np.isnan(t_perm).any():
         raise ValueError("counts are too large or too small")
     p = (1 + (t_perm >= t_obs - 1e-12).sum()) / (1 + n_perm)
     return {"t": float(t_obs), "p": float(p), "diff": observed}

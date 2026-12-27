@@ -119,6 +119,24 @@ def test_counts_outside_the_number_range_are_an_error(factor):
         compare(blocks, np.arange(6) >= 3, 1.0)
 
 
+def test_a_group_total_outside_the_number_range_is_an_error():
+    """Every sample fits, but their sum does not. That gave no NaN and the lowest possible p."""
+    blocks = np.ones((8, 2, 2))  # all maps are equal, so the right answer is p = 1
+    blocks[4:] *= 1.25e307
+    with pytest.raises(ValueError, match="too large or too small"):
+        compare(blocks, np.arange(8) >= 4, 0)
+
+
+@pytest.mark.parametrize("is_b, stratum", [
+    (np.arange(8) >= 4, [0, 0, 0, 0]),  # the other four samples were never shuffled
+    (np.arange(8)[None] >= 4, None),  # only the first sample was "shuffled"
+])
+def test_labels_must_fit_the_samples(is_b, stratum):
+    blocks = np.random.default_rng(0).integers(0, 9, (8, 5, 5))
+    with pytest.raises(ValueError, match="one value per sample"):
+        compare(blocks, is_b, 1.0, stratum=stratum)
+
+
 def test_ties_are_counted_the_same():
     """With 3 against 3 there are 20 splits, so most shuffles tie with another one."""
     blocks = simulate_cells(np.random.default_rng(9), 6)

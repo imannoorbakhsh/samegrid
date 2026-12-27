@@ -89,7 +89,7 @@ The published results were made again with the new code and compared number by n
 <!-- end -->
 
 - **Grid:** the gain shrinks on bigger grids. From 200 to 300 cells per side the new version slows down more than the number of cells explains. One batch is then about 46 MB, more than the 24 MB of shared cache, which is the likely cause. Fewer shuffles per batch help there, see the next table.
-- **Samples:** the gain shrinks with more samples. The old version hardly notices them, but the matrix multiplication grows with every sample.
+- **Samples:** the gain shrinks with more samples. The old version slows down much less, but the matrix multiplication grows with every sample.
 - **Shuffles:** with few shuffles, smoothing the samples once is a larger part of the work, so the gain is smaller.
 - **Smoothing:** a wider smoothing costs the old version more. The new version hardly notices.
 
@@ -142,7 +142,7 @@ Many separate calls were shared by 1, 2, 4 and 8 processes, with one BLAS thread
 The last columns show why it stops:
 
 - **It is not the start of the processes.** The first call starts within a few hundredths of a second.
-- **The cores themselves slow down.** "Core speed only" adds up numbers that fit in the first cache of a core, so the processes do not share anything. It still loses efficiency at 8 workers, because each call takes longer. This fits a laptop chip with fast and slow cores that lowers its clock under load.
+- **The cores themselves slow down.** "Core speed only" adds up numbers that fit in the first cache of a core, so the processes do not compete for memory. It still loses efficiency at 8 workers, because each call takes longer. This fits a laptop chip with fast and slow cores that lowers its clock under load.
 - **The new version also runs out of cache.** One batch takes about 5 MB (64 shuffles x 10,000 cells x 8 bytes). A core here has 2 MB of its own cache and all cores share 24 MB, as `lscpu` reports. With 16 shuffles per batch the same work scales about as well as the core test at 8 workers. That is why the shared cache or memory is the likely cause of the extra loss. It was not measured directly.
 
 ### Threads inside one call

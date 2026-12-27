@@ -171,7 +171,9 @@ def plot(groups, out):
     fig.savefig(out, dpi=130)
 
 
-def write(folder, figure=Path("figures/scaling.png")):
+def write(folder):
+    published = folder.resolve() == Path("results/bench").resolve()
+    figure = Path("figures/scaling.png") if published else folder / "scaling.png"
     groups = load(folder / "bench.csv")
     parts = {k[0] for k in groups}
     both = {k[2] for k in groups} >= {"old", "new"}

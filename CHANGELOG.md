@@ -6,7 +6,7 @@ Taken from the git history. All tagged versions are from 23 December 2026.
 
 - `compare()` smooths each sample once and not every shuffle. Published p-values and t values are unchanged. Times are in `docs/performance.md`.
 - `compare()` has a new argument `threads`. The default is 1 and the result does not depend on it.
-- `compare()` stops if `blocks` is not a stack of maps, or if counts are so large or small that the result is not a number.
+- `compare()` stops if `blocks` is not a stack of maps, if `is_b` or `stratum` does not have one value per sample, or if counts are too large or too small to add up.
 - p is now right for counts that are fractions when samples differ a lot in size. Before, rounding could break ties. Published counts are whole numbers and were not affected.
 - Parity tests against the old version, which is kept in `bench/reference.py`.
 - Benchmarks and flamegraphs in `bench/`.

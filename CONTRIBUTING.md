@@ -1,6 +1,6 @@
 # Contributing
 
-Open an issue before a larger change. Never add patient data, raw ship data or keys to an issue or a commit.
+samegrid is AI-assisted. To report a problem, open an issue. For security problems, see [SECURITY.md](SECURITY.md). Open an issue before a larger change too. Never add patient data, raw ship data or keys to an issue or a commit.
 
 ## Set up
 

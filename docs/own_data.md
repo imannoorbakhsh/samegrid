@@ -1,6 +1,6 @@
-# Your own data
+# Usage
 
-{{ readme: Your own data }}
+{{ readme: Usage }}
 
 ## Cells per patient
 

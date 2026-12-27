@@ -6,7 +6,7 @@ Please do not write about a security problem in a public issue. Open the **Secur
 
 If that button is missing, open an issue that only asks for a private contact, without any details.
 
-Say which version you used, what happens and how to repeat it. Do not send patient data. samegrid is maintained by one person, so there is no promised response time. Only the newest version gets fixes.
+Say which version you used, what happens and how to repeat it. Do not send patient data. samegrid is AI-assisted and maintained by one person, so there is no promised response time. Only the newest version gets fixes.
 
 ## Known findings in other packages
 

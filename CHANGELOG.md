@@ -2,6 +2,18 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.6.0
+
+27 December 2026
+
+No change to `compare()` or to the published results.
+
+- Comparison with CNA on the same simulated cells and the same Kang control cells. The design was committed before the runs.
+- Calibration with 3, 4, 8 and 16 patients per group. When one group has ten times more cells per patient, the false alarm rate can be too high or far too low.
+- Real cells with a known share moved into one cell type. With 4 against 4 patients, only large changes are found.
+- README says that samegrid is not a new idea, names CNA and Milo, defines t and the naive test, and shows t beside its shuffled values.
+- README says how the code was checked and names more limits.
+
 ## 0.5.0
 
 27 December 2026

@@ -24,6 +24,16 @@ def test_example_shows_a_difference():
     np.testing.assert_allclose(r["map_b"] - r["map_a"], r["diff"], atol=1e-12)
 
 
+def test_equal_weight_reaches_the_test_and_the_maps():
+    data = made_up(6, 6, points=30).decode().splitlines()
+    extra = [line for line in data[1:] if line.endswith(",b")] * 9  # 10 times more points in b
+    columns = read_csv("\n".join([*data, *extra]).encode())
+    plain, equal = (analyse(columns, n_perm=99, equal_weight=w) for w in (False, True))
+    assert plain["t"] == pytest.approx(equal["t"])  # equal numbers inside each group
+    assert "equal_weight=True" in plain["design"] and "Group A: 6 samples" in plain["design"]
+    np.testing.assert_allclose(equal["map_b"] - equal["map_a"], equal["diff"], atol=1e-12)
+
+
 def test_too_few_samples_never_claims_a_difference():
     r = analyse(read_csv(made_up(3, 3, shift=5)), n_perm=999)  # a huge change
     assert r["lowest_p"] == pytest.approx(0.1)

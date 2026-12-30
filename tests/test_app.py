@@ -52,6 +52,13 @@ def test_too_few_samples_warns(app):
     assert "too few samples" in app.subheader[0].value
 
 
+def test_design_and_equal_weight_are_on_the_page(app):
+    upload(app, EXAMPLE)
+    assert "Group A: 8 samples" in app.text[0].value and "No warnings." in app.text[0].value
+    app.checkbox[0].set_value(True).run()
+    assert not app.exception and app.metric[0].label == "p"
+
+
 def test_bad_file_shows_a_message_and_no_result(app):
     upload(app, b"a,b\n1,2\n")
     assert "Missing columns" in app.error[0].value and not app.metric

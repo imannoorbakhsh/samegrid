@@ -29,10 +29,10 @@ def draw(result):
     return fig
 
 
-def show(data):
+def show(data, equal_weight):
     """Put the result for a CSV, given as bytes, on the page."""
     try:
-        result = analyse(read_csv(data))
+        result = analyse(read_csv(data), equal_weight=equal_weight)
     except ValueError as err:
         st.error(str(err))
         return
@@ -43,6 +43,9 @@ def show(data):
     left.metric("p", f"{result['p']:.4f}")
     right.metric("Lowest possible p", f"{result['lowest_p']:.4f}")
     third.metric("Samples", f"{result['samples'][0]} and {result['samples'][1]}")
+    st.markdown("**Check of the design.** Group A is "
+                f"{result['groups'][0]!r}, group B is {result['groups'][1]!r}.")
+    st.text(result["design"])
     fig = draw(result)
     st.pyplot(fig)
     plt.close(fig)
@@ -56,8 +59,10 @@ st.write("Are two density maps really different? Upload a CSV with the columns x
          "group. There must be two groups. A sample is one patient or one day, not one point.")
 st.write("If the same patient is in both groups, add a column called stratum with the patient's "
          "name. The file is read in memory and is not saved.")
+equal = st.checkbox("Give every sample the same weight", help="Use this if the samples of one "
+                    "group have far more points. Decide it before you look at the result.")
 upload = st.file_uploader("CSV file", type="csv")
 if upload is not None:
-    show(upload.getvalue())
+    show(upload.getvalue(), equal)
 elif st.toggle("Show a made-up example"):
-    show(EXAMPLE.read_bytes())
+    show(EXAMPLE.read_bytes(), equal)

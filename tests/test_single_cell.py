@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 
@@ -42,9 +44,41 @@ def test_separate_samples_need_no_stratum(adata):
     assert len(blocks) == 12 and is_b.sum() == 6 and stratum is None
 
 
-def test_sample_in_both_groups_without_stratum(adata):
-    with pytest.raises(ValueError, match="6 samples are in both groups"):
-        from_anndata(adata, "patient", "condition", bounds=BOUNDS)
+def test_sample_in_both_groups_without_stratum_warns(adata):
+    """It was an error up to 0.6.3. Now the halves are separate samples, with a warning."""
+    with pytest.warns(UserWarning, match="6 samples are in both groups and stratum_key"):
+        blocks, is_b, stratum = from_anndata(adata, "patient", "condition", bounds=BOUNDS)
+    assert len(blocks) == 12 and is_b.sum() == 6 and stratum is None
+    apart = from_anndata(adata, "sample", "condition", bounds=BOUNDS)
+    np.testing.assert_array_equal(blocks, apart[0])
+
+
+def test_no_warning_when_the_pairs_are_known_or_absent(adata):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        from_anndata(adata, "patient", "condition", bounds=BOUNDS, stratum_key="patient")
+        from_anndata(adata, "sample", "condition", bounds=BOUNDS)
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_positions_that_are_not_finite_stop(adata, bad):
+    adata.obsm["X_umap"][[3, 9], [0, 1]] = bad
+    with pytest.raises(ValueError, match="'X_umap' has NaN or infinite values for 2 cells"):
+        from_anndata(adata, "sample", "condition", bounds=BOUNDS)
+
+
+def test_a_bad_third_column_is_not_used(adata):
+    adata.obsm["X_umap"][3, 2] = np.nan
+    from_anndata(adata, "sample", "condition", bounds=BOUNDS)
+
+
+@pytest.mark.parametrize("name, column", [("sample_key", "sample"), ("group_key", "condition"),
+                                          ("stratum_key", "patient")])
+def test_missing_labels_stop_and_name_the_column(adata, name, column):
+    adata.obs[column] = adata.obs[column].astype(object)
+    adata.obs.loc[["cell0", "cell7"], column] = [np.nan, None]
+    with pytest.raises(ValueError, match=f"{name} '{column}' is missing for 2 cells"):
+        from_anndata(adata, "sample", "condition", bounds=BOUNDS, stratum_key="patient")
 
 
 @pytest.mark.parametrize("change, match", [
@@ -64,7 +98,7 @@ def test_missing_label_and_flat_basis(adata):
     with pytest.raises(ValueError, match="two columns"):
         from_anndata(adata, "sample", "condition", "X_one", bounds=BOUNDS)
     adata.obs.loc["cell0", "condition"] = np.nan
-    with pytest.raises(ValueError, match="group is missing for 1 "):
+    with pytest.raises(ValueError, match="group_key 'condition' is missing for 1 "):
         from_anndata(adata, "sample", "condition", bounds=BOUNDS)
 
 

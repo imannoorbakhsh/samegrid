@@ -1,0 +1,70 @@
+{
+ "runs": [
+  {
+   "open_seconds": 0.44601505699995414,
+   "read_seconds": 6.235431055000049,
+   "test_seconds": 0.5651123869999992,
+   "peak_gb_reading": 1.1645545959472656,
+   "peak_gb": 1.1645545959472656,
+   "cells_in_file": 1263676,
+   "patients": 261,
+   "cells_tested": 1013201
+  },
+  {
+   "open_seconds": 0.45224298999994517,
+   "read_seconds": 6.264699110000038,
+   "test_seconds": 0.5649797479999279,
+   "peak_gb_reading": 1.1642990112304688,
+   "peak_gb": 1.1642990112304688,
+   "cells_in_file": 1263676,
+   "patients": 261,
+   "cells_tested": 1013201
+  },
+  {
+   "open_seconds": 0.4158766350000178,
+   "read_seconds": 6.184597075999932,
+   "test_seconds": 0.6108742450001046,
+   "peak_gb_reading": 1.1643295288085938,
+   "peak_gb": 1.1643295288085938,
+   "cells_in_file": 1263676,
+   "patients": 261,
+   "cells_tested": 1013201
+  },
+  {
+   "open_seconds": 0.44349687900000845,
+   "read_seconds": 6.307174731000032,
+   "test_seconds": 0.5638648199999352,
+   "peak_gb_reading": 1.1640892028808594,
+   "peak_gb": 1.1640892028808594,
+   "cells_in_file": 1263676,
+   "patients": 261,
+   "cells_tested": 1013201
+  },
+  {
+   "open_seconds": 0.42444096700000955,
+   "read_seconds": 6.354288280000105,
+   "test_seconds": 0.5647375529999863,
+   "peak_gb_reading": 1.1625862121582031,
+   "peak_gb": 1.1625862121582031,
+   "cells_in_file": 1263676,
+   "patients": 261,
+   "cells_tested": 1013201
+  }
+ ],
+ "threads": 1,
+ "n_perm": 9999,
+ "file_gb": 12.21810553,
+ "machine": {
+  "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+  "logical_cpus": 22,
+  "system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "threads_per_worker": "1"
+ },
+ "packages": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pandas": "3.1.2",
+  "anndata": "0.13.5",
+  "h5py": "3.16.0"
+ }
+}

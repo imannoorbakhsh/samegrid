@@ -6,7 +6,7 @@ type: software
 authors:
   - given-names: Iman
     family-names: Noorbakhsh
-version: 0.7.0
+version: 0.8.0
 date-released: "2026-12-30"
 license: MIT
 doi: 10.5281/zenodo.25688329

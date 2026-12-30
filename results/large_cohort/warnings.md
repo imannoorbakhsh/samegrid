@@ -1,0 +1,2 @@
+- A4: Warning: In 1 strata all samples are in one group, so their 3 labels cannot swap: 3.0 African American. These samples count in t but not in the shuffling. (By counting. If no label can swap, p is always 1)
+- A5: Warning: In 1 strata all samples are in one group, so their 28 labels cannot swap: 1.0. These samples count in t but not in the shuffling. (By counting. If no label can swap, p is always 1)

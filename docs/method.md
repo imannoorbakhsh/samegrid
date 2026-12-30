@@ -23,4 +23,4 @@ Choose the grid, its bounds and the smoothing before you compare the groups. Try
 
 ## Does it work?
 
-The [simulations](index.md#simulations) count how often it alarms when nothing changed and when something did.
+The [simulations](results.md#simulations) count how often it alarms when nothing changed and when something did.

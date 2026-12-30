@@ -25,7 +25,7 @@ def main(repeats=REPEATS):
         naive, block = count_alarms(effect, repeats, SEED)
         print(f"{name:32}{f'{naive} of {repeats}':>12}{f'{block} of {repeats}':>12}")
     print("Counts are alarms. When nothing changed, about 1 in 20 is right.")
-    print("With so few repeats the count varies. The table in the README uses up to 1000.")
+    print("With so few repeats the count varies. The table in docs/results.md uses up to 1000.")
 
 
 if __name__ == "__main__":

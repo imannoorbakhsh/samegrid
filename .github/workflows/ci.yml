@@ -34,6 +34,7 @@ jobs:
           uv run python scripts/update_readme.py --check
           uv run snakemake --dry-run --cores 1
           uv run snakemake --dry-run --cores 1 ships
+          uv run snakemake --dry-run --cores 1 large_cohort
           uv run python -m samegrid.calibrate --scale 0.02 --workers 2
           uv run python -m samegrid.summarise
   package:

@@ -5,7 +5,7 @@
 
 samegrid tests whether two groups of patients differ on a 2D single-cell map. It shuffles whole patients instead of single cells, because cells from the same patient are not independent.
 
-I tested it on simulated data and on blood cells from 8 patients. When the untreated cells were split into two groups in all 35 possible ways, a naive cell-level test found a difference every time. samegrid found one once.
+I tested it on simulated data and on blood cells from two studies, with 8 and 261 people. When the untreated cells of the 8 patients were split into two groups in all 35 possible ways, a naive cell-level test found a difference every time. samegrid found one once.
 
 Check the [limits](https://github.com/imannoorbakhsh/samegrid#limits) before using it, especially if one group has far more cells per patient than the other.
 
@@ -84,6 +84,16 @@ The data come from 8 lupus patients ([Kang et al. 2018](https://doi.org/10.1038/
 
 The control and stimulated cells were loaded separately, so p = 0.0082 may not come from the treatment alone. Cell numbers also [vary between patients](docs/uneven_cells_results.md), but giving patients equal weight did not change p. With 8 patients, 1 alarm in 35 is fixed by arithmetic, so the simulations below are the better check. I fixed the [plan](docs/real_cells.md) before running the tests, except for the first naive p-value.
 
+## A larger cohort
+
+I also ran it on blood cells from 162 lupus patients and 99 healthy controls ([Perez et al. 2022](https://doi.org/10.1126/science.abf1970)), after writing down a [plan](docs/large_cohort.md). When healthy people were compared with healthy people in 7000 random splits, the naive test found a difference every time. In the part of the data where patients and controls were processed together, samegrid found a difference between them (52 against 44 people, p = 0.0001, the lowest possible with 9999 shuffles). Random subsets showed it 96% of the time with 16 against 16 people, but only 19% of the time with 4 against 4. Treatment could explain the difference as well as the disease, so the [results](docs/large_cohort_results.md) say nothing about lupus itself.
+
+![Large cohort](figures/large_cohort.png)
+
+<!-- begin large_cohort/sentence.md -->
+1,263,676 cells from 261 people: 6 s to read and count, 0.6 s to test (9999 shuffles), 1.2 GB peak memory, on one laptop (Intel Core Ultra 9 185H, one thread).
+<!-- end -->
+
 ## Simulations
 
 <!-- begin table.md -->
@@ -145,7 +155,7 @@ Set your account and partition in the Slurm script first. I have only tested it 
 
 - Very uneven cell numbers between groups can make p wrong. With 200 against 2000 cells per patient, false alarms were 8.8% where 2.9% is right (4 against 4 patients), and 0.5% where 5.0% is right (8 against 8). `compare(..., equal_weight=True)` gives every patient the same weight, which [fixed this](docs/uneven_cells_results.md) in all 6 settings tested. `check_design` warns when one group has twice as many cells per patient or more.
 - Small groups can only show large changes. With 3 against 3 patients, p cannot go below about 0.1. With 4 against 4, about 40% of cells had to move before samegrid found the change in at least 80% of runs.
-- I have tested it on one real single-cell dataset, and no outside expert has reviewed the method.
+- I have tested it on two real single-cell datasets, both of blood cells from lupus studies, and no outside expert has reviewed the method.
 - All patients must be on the same map. The Kang map is the authors' t-SNE of raw counts, with no batch correction mentioned. samegrid does not handle batch effects, and correcting them can remove real differences between patients.
 - Samples must be independent. Ship days are not fully independent, so their p-values can be too low.
 - It does not say why two groups differ.

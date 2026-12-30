@@ -2,6 +2,17 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.8.0
+
+30 December 2026
+
+No change to the package or to earlier results.
+
+- Tests on 1,263,676 blood cells from 162 lupus patients and 99 healthy controls (Perez et al. 2022). The plan was committed before any test.
+- A naive test was wrong in all 7000 random splits of healthy people.
+- Time and memory for this cohort on one laptop.
+- A Snakemake target, `large_cohort`, that downloads 12.2 GB and repeats the tests. It is not part of the default run or of CI.
+
 ## 0.7.0
 
 30 December 2026

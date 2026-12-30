@@ -2,8 +2,8 @@
 
 Design: docs/uneven_cells.md
 
-Writes every p-value to results/uneven/ and then the tables. The workarounds are only here
-and in the documentation. They are not part of the package.
+Writes every p-value to results/uneven/ and then the tables. Workaround
+(a) became compare(equal_weight=True) in version 0.7.0. Here it is still done by hand.
 """
 import argparse
 import csv

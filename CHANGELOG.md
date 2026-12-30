@@ -2,6 +2,18 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.7.0
+
+30 December 2026
+
+Results with the default settings are the same as before.
+
+- `compare()` has a new argument `equal_weight`. It gives every sample the same weight, for groups with very uneven cell numbers. It is off by default.
+- `check_design()` describes a design before the test and warns about uneven cell numbers, too few samples and strata where labels cannot swap.
+- `from_anndata()` stops with a clearer error on NaN or infinite positions and on missing labels.
+- **Changed:** if a sample is in both groups and `stratum_key` is not set, `from_anndata()` now gives a warning. Before, it stopped with an error.
+- The app shows the check of the design and has a checkbox for equal weights.
+
 ## 0.6.3
 
 27 December 2026

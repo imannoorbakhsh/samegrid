@@ -45,15 +45,17 @@ Install AnnData support with `uv sync --extra anndata`, then:
 ```python
 import anndata
 from samegrid.core import compare
+from samegrid.design import check_design
 from samegrid.single_cell import from_anndata
 
 adata = anndata.read_h5ad("cells.h5ad")
 blocks, is_b, stratum = from_anndata(
     adata, "patient", "condition", bounds=(-10, 20, -10, 20), stratum_key="patient")
+print(check_design(blocks, is_b, stratum))
 print(compare(blocks, is_b, sigma=2.0, stratum=stratum)["p"])
 ```
 
-Choose `bounds` and `sigma` before looking at the result. Use `stratum_key` when the same patients are in both groups. `blocks` has shape (samples, y, x), so other kinds of counts on a grid work too.
+`check_design` lists the samples and cells per group, the lowest p you can reach, and warnings. Choose `bounds` and `sigma` before looking at the result. Use `stratum_key` when the same patients are in both groups. `blocks` has shape (samples, y, x), so other kinds of counts on a grid work too.
 
 There is also a small local app for CSV files:
 
@@ -141,7 +143,7 @@ Set your account and partition in the Slurm script first. I have only tested it 
 
 ## Limits
 
-- Very uneven cell numbers between groups can make p wrong. With 200 against 2000 cells per patient, false alarms were 8.8% where 2.9% is right (4 against 4 patients), and 0.5% where 5.0% is right (8 against 8). Dividing each patient's map by its cell number [fixed this](docs/uneven_cells_results.md) in all 6 settings tested.
+- Very uneven cell numbers between groups can make p wrong. With 200 against 2000 cells per patient, false alarms were 8.8% where 2.9% is right (4 against 4 patients), and 0.5% where 5.0% is right (8 against 8). `compare(..., equal_weight=True)` gives every patient the same weight, which [fixed this](docs/uneven_cells_results.md) in all 6 settings tested. `check_design` warns when one group has twice as many cells per patient or more.
 - Small groups can only show large changes. With 3 against 3 patients, p cannot go below about 0.1. With 4 against 4, about 40% of cells had to move before samegrid found the change in at least 80% of runs.
 - I have tested it on one real single-cell dataset, and no outside expert has reviewed the method.
 - All patients must be on the same map. The Kang map is the authors' t-SNE of raw counts, with no batch correction mentioned. samegrid does not handle batch effects, and correcting them can remove real differences between patients.

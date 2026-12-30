@@ -2,6 +2,8 @@
 
 {{ readme: Usage }}
 
+![The app with simulated data](../figures/app.png)
+
 ## Cells per patient
 
 If one group has clearly more cells per patient, the p-value can be wrong. [In the tests](uneven_cells_results.md), giving every patient the same weight fixed that: `compare(..., equal_weight=True)`. In the app it is a checkbox. Decide before you look at the result.

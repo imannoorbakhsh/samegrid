@@ -1,28 +1,16 @@
 {{ readme: intro }}
 
-## Background
+## The problem
 
-{{ readme: Background }}
+{{ readme: The problem }}
 
-## Real cells
+## How it works
 
-{{ readme: Real cells }}
+{{ readme: How it works }}
 
-## A larger cohort
+## Results
 
-{{ readme: A larger cohort }}
-
-## Simulations
-
-{{ readme: Simulations }}
-
-## Related work
-
-{{ readme: Related work }}
-
-## Performance
-
-{{ readme: Performance }}
+{{ readme: Results }}
 
 ## Development
 

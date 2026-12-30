@@ -14,6 +14,7 @@ nav:
   - Quick start: quick_start.md
   - Usage: own_data.md
   - The method: method.md
+  - All results: results.md
   - Other methods and calibration: comparison_results.md
   - Uneven cell numbers: uneven_cells_results.md
   - Large cohort: large_cohort_results.md

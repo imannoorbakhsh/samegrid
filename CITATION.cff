@@ -6,8 +6,8 @@ type: software
 authors:
   - given-names: Iman
     family-names: Noorbakhsh
-version: 0.6.3
-date-released: "2026-12-27"
+version: 0.7.0
+date-released: "2026-12-30"
 license: MIT
 doi: 10.5281/zenodo.25688329
 repository-code: https://github.com/imannoorbakhsh/samegrid

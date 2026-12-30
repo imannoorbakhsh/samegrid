@@ -40,7 +40,7 @@ def shuffled_t(smooth, totals, labels):
 
 
 def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
-            threads=1):
+            threads=1, equal_weight=False):
     """Test if two groups of samples have different maps, by shuffling whole samples.
 
     blocks: counts with shape (samples, y, x), one map per sample (a patient or a day).
@@ -53,6 +53,9 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
     batch, threads: change the speed and memory use, not the result. Set
         OPENBLAS_NUM_THREADS=1 before you start Python, else NumPy also starts one thread
         per CPU, and that can be slower.
+
+    equal_weight: if true, each sample's map is first divided by its own total, so every
+        sample counts the same and not every point. Decide this before you see a result.
 
     Returns a dict. "t" is the difference between the group maps, from 0 (equal) to 1 (no
     overlap). "p" is the share of shuffles with a t at least as large, where the real labels
@@ -67,6 +70,12 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
     stratum = np.zeros(len(is_b)) if stratum is None else np.asarray(stratum)
     if is_b.shape != (len(blocks),) or stratum.size != len(blocks):
         raise ValueError("is_b and stratum must have one value per sample")
+    if equal_weight:
+        points = blocks.sum(axis=(1, 2), keepdims=True)
+        if not points.all():
+            raise ValueError(f"equal_weight needs points in every sample, but "
+                             f"{(points == 0).sum()} samples are empty")
+        blocks = blocks / points
     rng = np.random.default_rng(seed)
 
     # Draw every shuffle first, so batch size cannot change the result.

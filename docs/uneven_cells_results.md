@@ -93,13 +93,15 @@ How often a real change of 15% was found:
 
 ## Recommendation
 
-If one group has clearly more cells per patient, use equal totals. Decide this before you see a p-value, and say so in your report.
+If one group has clearly more cells per patient, use equal totals. Decide this before you see a p-value, and say so in your report. Since version 0.7.0 it is an option:
 
 ```python
-blocks = blocks / blocks.sum(axis=(1, 2), keepdims=True)
+compare(blocks, is_b, sigma=2.0, equal_weight=True)
 ```
 
-This changes the question a little: every patient then counts the same, and not every cell. Only 200 against 2000 cells was tested, on made-up data. There is no option for it in the package.
+It gives the same result as dividing by hand with `blocks / blocks.sum(axis=(1, 2), keepdims=True)`, which was used for the runs on this page. `check_design()` suggests it when one group has at least 2 times as many cells per patient, the smallest difference that gave wrong rates above.
+
+This changes the question a little: every patient then counts the same, and not every cell. Only 200 against 2000 cells was tested, on made-up data. The option is off by default.
 
 ## The Kang cells
 

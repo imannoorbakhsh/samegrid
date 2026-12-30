@@ -35,7 +35,6 @@ COLUMNS = {"donor_id": "patient", "disease": "disease", "disease_state": "state"
 STATES = {"managed": 0, "na": 0, "flare": 1, "treated": 2}  # the first one is kept
 COHORTS = {"4.0": 0, "2.0": 1, "3.0": 2, "1.0": 3}
 KIND = ["patient", "cohort", "state"]
-OUT = Path("results/large_cohort")
 
 
 def read(path):
@@ -93,8 +92,8 @@ def grid(obs, xy, samples):
     return blocks, is_b, bounds
 
 
-def write(name, columns, rows):
-    with (OUT / name).open("w", newline="") as f:
+def write(path, columns, rows):
+    with path.open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(columns)
         writer.writerows(rows)
@@ -153,22 +152,22 @@ def spread(settings, seed, runs):
     return [(*s, seq) for s, root in zip(settings, roots, strict=True) for seq in root.spawn(runs)]
 
 
-def run_tests(path, workers, runs):
+def run_tests(path, out, workers, runs):
     if os.environ.get("OPENBLAS_NUM_THREADS") != "1":
         raise SystemExit("set OPENBLAS_NUM_THREADS=1 first")
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     obs, xy = read(path)
     samples = one_sample_each(obs)
     blocks, is_b, bounds = grid(obs, xy, samples)
     fourth = (samples["cohort"] == "4.0").to_numpy()
     controls = {"all cohorts": np.flatnonzero(~is_b), "cohort 4": np.flatnonzero(~is_b & fourth)}
     cases = np.flatnonzero(is_b & fourth)
-    write("cells_per_patient.csv", ["group", "cohort", "cells"],
+    write(out / "cells_per_patient.csv", ["group", "cohort", "cells"],
           sorted(zip(np.where(is_b, "case", "control"), samples["cohort"].str[0], samples["cells"],
                      strict=True)))
     maps = {name: blocks[fourth & g].sum(axis=0).astype(int).tolist()
             for name, g in (("controls", ~is_b), ("cases", is_b))}
-    (OUT / "test_a.json").write_text(json.dumps(
+    (out / "test_a.json").write_text(json.dumps(
         {"cells_in_file": len(obs), "bounds": bounds, "grid": SHAPE, "sigma": SIGMA,
          "n_perm": N_PERM, "seed": SEED_A, "analyses": test_a(blocks, is_b, samples),
          "maps_cohort_4": maps}) + "\n")
@@ -178,10 +177,10 @@ def run_tests(path, workers, runs):
     c = spread([("cohort 4", n) for n in SIZES], SEED_C, runs)
     with ProcessPoolExecutor(workers, initializer=share,
                              initargs=(blocks, controls, cases)) as pool:
-        write("test_b.csv", ["controls", "per_group", "p_naive", "p_samegrid"],
+        write(out / "test_b.csv", ["controls", "per_group", "p_naive", "p_samegrid"],
               pool.map(split_controls, b, chunksize=4))
         print("test B done", flush=True)
-        write("test_c.csv", ["per_group", "p", "p_equal_weight"],
+        write(out / "test_c.csv", ["per_group", "p", "p_equal_weight"],
               pool.map(subset, c, chunksize=8))
         print("test C done", flush=True)
 
@@ -209,17 +208,17 @@ def measure(path):
             "cells_tested": int(samples["cells"].sum())}
 
 
-def run_time(path, runs=5):
+def run_time(path, out, runs=5):
     env = os.environ | {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-    out = []
+    measured = []
     for _ in range(runs):
         text = subprocess.run([sys.executable, __file__, "measure", "--data", str(path)], env=env,
                               check=True, capture_output=True, text=True).stdout
-        out.append(json.loads(text.splitlines()[-1]))
-        print(out[-1], flush=True)
+        measured.append(json.loads(text.splitlines()[-1]))
+        print(measured[-1], flush=True)
     packages = {p: version(p) for p in ("numpy", "scipy", "pandas", "anndata", "h5py")}
-    (OUT / "time.json").write_text(json.dumps(
-        {"runs": out, "threads": 1, "n_perm": N_PERM, "file_gb": path.stat().st_size / 1e9,
+    (out / "time.json").write_text(json.dumps(
+        {"runs": measured, "threads": 1, "n_perm": N_PERM, "file_gb": path.stat().st_size / 1e9,
          "machine": facts(), "packages": packages}, indent=1) + "\n")
 
 
@@ -227,14 +226,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("parts", nargs="+", choices=["tests", "time", "measure"])
     ap.add_argument("--data", type=Path, default=PATH)
+    ap.add_argument("--out", type=Path, default=Path("results/large_cohort"))
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--runs", type=int, default=RUNS)
     args = ap.parse_args()
     for part in args.parts:
         if part == "tests":
-            run_tests(args.data, args.workers, args.runs)
+            run_tests(args.data, args.out, args.workers, args.runs)
         elif part == "time":
-            run_time(args.data)
+            run_time(args.data, args.out)
         else:
             print(json.dumps(measure(args.data)))
 

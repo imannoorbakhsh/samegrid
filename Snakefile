@@ -2,6 +2,7 @@
 
     uv run --group workflow snakemake --cores 4          simulation and real cells
     uv run --all-groups snakemake --cores 4 ships        ship data, over 77 GB to download
+    uv run --all-groups --all-extras snakemake --cores 8 large_cohort        12.2 GB to download
 """
 # One maths thread per worker, as in the published runs. Snakemake sets these variables to
 # the number of threads of the rule, so they must be set again inside each job.
@@ -114,3 +115,29 @@ rule ships:
         "build/checked_ships.txt",
     shell:
         "python {input.script} {input.files} > {output} && cat {output}"
+
+
+rule fetch_large_cohort:
+    output:
+        "data/large_cohort/perez2022.h5ad",
+    shell:
+        "python scripts/fetch_large_cohort.py --out {output}"
+
+
+rule large_cohort:
+    # 12.2 GB to download. Not part of the default run.
+    input:
+        CORE,
+        "src/samegrid/single_cell.py",
+        script="scripts/large_cohort.py",
+        check="scripts/check_rebuild.py",
+        data=rules.fetch_large_cohort.output,
+    output:
+        "build/checked_large_cohort.txt",
+    threads: 8
+    shell:
+        "python {input.script} tests --data {input.data} --workers {threads} "
+        "--out build/large_cohort && "
+        "python {input.check} build/large_cohort/test_a.json build/large_cohort/test_b.csv "
+        "build/large_cohort/test_c.csv build/large_cohort/cells_per_patient.csv "
+        "--published results/large_cohort > {output} && cat {output}"

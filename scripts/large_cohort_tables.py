@@ -60,8 +60,8 @@ def table_a(folder, a):
         lines.append(
             f"| {x['name']}{', main' if x['name'] == 'A1' else ''} | {x['cases']} and "
             f"{x['controls']} | {INSIDE[x['name']]} | {x['cells_per_case']:,.0f} and "
-            f"{x['cells_per_control']:,.0f} | {plain['t']:.3f} | {plain['p']:.4f} "
-            f"| {equal['t']:.3f} | {equal['p']:.4f} |")
+            f"{x['cells_per_control']:,.0f} | {plain['t']:.4f} | {plain['p']:.4f} "
+            f"| {equal['t']:.4f} | {equal['p']:.4f} |")
     main = a["analyses"][0]
     crosses = (main["plain"]["p"] <= ALPHA) != (main["equal_weight"]["p"] <= ALPHA)
     lines += ["", "By the rule in the plan: "
@@ -69,6 +69,11 @@ def table_a(folder, a):
                  else "the main analysis FAILED to find a difference")
               + (", but it depends on equal weights and is unclear." if crosses
                  else ", with and without equal weights.")]
+    both = [(x["plain"], x["equal_weight"]) for x in a["analyses"]]
+    most = max(abs(p["t"] - e["t"]) for p, e in both)
+    lines += ["", f"Equal weights changed t by at most {most:.4f} "
+              f"and changed p in {sum(p['p'] != e['p'] for p, e in both)} of {len(both)} analyses. "
+              f"The lowest p with {a['n_perm']} shuffles is {1 / (1 + a['n_perm']):.4f}."]
     save(folder, "test_a.md", lines)
     warned = [f"- {x['name']}: {w}" for x in a["analyses"] for w in x["check"].splitlines()
               if w.startswith("Warning")]
@@ -137,8 +142,8 @@ def table_time(folder):
              + ", ".join(f"{k} {v}" for k, v in d["packages"].items()) + "."]
     save(folder, "time.md", lines)
     save(folder, "sentence.md", [
-        f"{runs[0]['cells_in_file']:,} cells from {runs[0]['patients']} patients: "
-        f"{mid['read_seconds']:.0f} s to read, {mid['test_seconds']:.1f} s to test "
+        f"{runs[0]['cells_in_file']:,} cells from {runs[0]['patients']} people: "
+        f"{mid['read_seconds']:.0f} s to read and count, {mid['test_seconds']:.1f} s to test "
         f"({d['n_perm']} shuffles), {mid['peak_gb']:.1f} GB peak memory, on one laptop "
         f"({d['machine']['cpu'].replace('(R)', '').replace('(TM)', '')}, one thread)."])
 

@@ -2,6 +2,15 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.10.0
+
+31 December 2026
+
+No results changed.
+
+- The app also runs in the browser, at [/demo/](https://imannoorbakhsh.github.io/samegrid/demo/). It is the same `app.py`. The file you open is not uploaded.
+- `demo/check.mjs` tests this in Chrome and Firefox: the example, uploads, the same p-values as the local app, and the bytes that leave the computer.
+
 ## 0.9.0
 
 31 December 2026

@@ -5,7 +5,7 @@
 
 **Do two groups of patients really differ on a single-cell map?** samegrid is a Python package that answers this by shuffling whole patients instead of single cells.
 
-[Documentation](https://imannoorbakhsh.github.io/samegrid/) · [All results](docs/results.md) · [Limits](docs/limits.md)
+[Try it in your browser](https://imannoorbakhsh.github.io/samegrid/demo/) · [Documentation](https://imannoorbakhsh.github.io/samegrid/) · [All results](docs/results.md) · [Limits](docs/limits.md)
 
 ## The problem
 
@@ -64,7 +64,7 @@ print(compare(blocks, is_b, sigma=2.0, stratum=stratum)["p"])      # do the grou
 - `bounds` is the area of the map and `sigma` is the smoothing. Choose both before you look at the result.
 - `stratum_key` is for studies where the same patients are in both groups. Leave it out otherwise.
 
-If you don't write code, there is a small app for CSV files. It runs on your own computer:
+If you don't write code, there is a small app for CSV files. You can [try it in your browser](https://imannoorbakhsh.github.io/samegrid/demo/), and your file is not uploaded. Or run it on your own computer:
 
 ```bash
 uv run --extra app streamlit run src/samegrid/app.py

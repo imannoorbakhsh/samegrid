@@ -26,3 +26,13 @@ The cells come from a public dataset, [GEO GSE96583](https://www.ncbi.nlm.nih.go
 ## The app
 
 The app runs on your own computer. Started from the project folder, it only accepts connections from that computer. It reads the uploaded file in memory and does not write it to disk. Usage statistics in Streamlit are switched off. It has no login, so do not put it on a shared server.
+
+## The app in the browser
+
+[The page](https://imannoorbakhsh.github.io/samegrid/demo/) runs the same app with [stlite](https://github.com/whitphx/stlite), which starts Python inside the browser. Your file is not uploaded. This was tested in Chrome and Firefox with [demo/check.mjs](../demo/check.mjs):
+
+- All traffic went through a proxy that counts bytes. After a file of 383,674 bytes was opened, fewer than 100 bytes left the computer. They closed old connections.
+- The same files gave the same results with the network switched off.
+- The page has a rule that only lets it connect to its own site and to the places that Python comes from.
+
+Loading the page downloads about 30 MB from GitHub Pages, jsDelivr and PyPI. Like any website, they can see your address and that you opened the page. The page is not reviewed for clinical data either. For data about people, follow the rules of your organisation.

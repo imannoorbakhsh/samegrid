@@ -4,6 +4,8 @@
 
 ![The app with simulated data](../figures/app.png)
 
+The browser version uses slightly other versions of NumPy, SciPy and matplotlib. For two test files it gave exactly the same p-values. Loading took 23 to 31 seconds on one laptop.
+
 ## Cells per patient
 
 If one group has clearly more cells per patient, the p-value can be wrong. [In the tests](uneven_cells_results.md), giving every patient the same weight fixed that: `compare(..., equal_weight=True)`. In the app it is a checkbox. Decide before you look at the result.

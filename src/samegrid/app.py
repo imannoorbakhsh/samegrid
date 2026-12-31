@@ -1,7 +1,9 @@
 """A small web page for samegrid. The statistics are in samegrid.table.
 
 Run: uv run --extra app streamlit run src/samegrid/app.py
+demo/index.html runs this same file in the browser, with the example switched on.
 """
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -73,5 +75,5 @@ equal = st.checkbox("Give every sample the same weight", help="Use this if the s
 upload = st.file_uploader("CSV file", type="csv")
 if upload is not None:
     show(upload.getvalue(), equal)
-elif st.toggle("Show a made-up example"):
+elif st.toggle("Show a made-up example", value=os.environ.get("SAMEGRID_SHOW_EXAMPLE") == "1"):
     show(EXAMPLE.read_bytes(), equal)

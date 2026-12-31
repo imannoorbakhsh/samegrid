@@ -30,6 +30,10 @@ def fill(markdown, readme):
 def on_files(files, config):
     for path in sorted((ROOT / "figures").glob("*.png")):
         files.append(File(f"figures/{path.name}", str(ROOT), config["site_dir"], True))
+    # The page that runs the app in the browser, and the files that it loads.
+    for path in [ROOT / "demo/index.html", ROOT / "examples/example.csv",
+                 *sorted((ROOT / "src/samegrid").glob("*.py"))]:
+        files.append(File(path.relative_to(ROOT).as_posix(), str(ROOT), config["site_dir"], True))
     return files
 
 

@@ -22,6 +22,8 @@ If one group has clearly more cells per patient, the p-value can be wrong. [In t
 
 The app shows the same text.
 
+In the app, areas where the groups differ are outlined on the difference map. This is [where()](where.md).
+
 ## Checks when reading AnnData
 
 `from_anndata()` stops if a position is NaN or infinite, or if a sample, group or stratum label is missing. If a sample is in both groups and `stratum_key` is not set, it gives a warning and treats the two halves as separate samples. They are not independent, so you nearly always want to set `stratum_key`.

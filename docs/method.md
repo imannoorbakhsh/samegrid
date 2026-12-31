@@ -9,6 +9,10 @@
 
 The p-value is (1 + shuffles with t at least as large) / (1 + shuffles). It can never be 0. It is an estimate from random shuffles, so it can land slightly beside the exact value.
 
+## Where on the map
+
+`where()` gives one p-value per grid cell, adjusted for looking at the whole map at once. See [where do the groups differ](where.md).
+
 ## Strata
 
 With strata, labels are shuffled only inside each stratum. If every patient is in both groups, the patient is the stratum. For ship traffic it is the weekday.

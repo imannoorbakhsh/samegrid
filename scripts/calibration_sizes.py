@@ -21,12 +21,16 @@ RUNS, N_PERM, SEED, SIGMA, GRID = 1000, 999, 60, 2.0, 48
 CENTRES = np.array([[14, 14], [34, 16], [16, 34], [34, 34]], dtype=float)
 
 
-def make_patients(rng, n, cells, concentration, shift, effect=0.0):
-    """Like simulate_cells(), but the two kinds of variation can be set."""
+def make_patients(rng, n, cells, concentration, shift, effect=0.0, moved=0.0):
+    """Like simulate_cells(), but the two kinds of variation can be set.
+
+    moved is the share of the second type that becomes the first. The others keep their share.
+    """
     out = np.zeros((n, GRID, GRID))
     for patient in out:
         mix = (1 - effect) * rng.dirichlet(np.full(4, concentration))
         mix[0] += effect
+        mix[:2] += moved * mix[1] * np.array([1, -1])
         kind = rng.choice(4, size=cells, p=mix)
         centre = CENTRES + rng.normal(0, shift, CENTRES.shape)
         xy = np.rint(centre[kind] + rng.normal(0, 2.5, (cells, 2))).astype(int)

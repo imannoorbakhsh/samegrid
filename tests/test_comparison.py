@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import calibration_sizes  # noqa: E402
 import spike_in  # noqa: E402
 import uneven_cells  # noqa: E402
+import where_runs  # noqa: E402
 from comparison_tables import predicted  # noqa: E402
 from shuffled_t import shuffled_values  # noqa: E402
 
@@ -96,3 +97,25 @@ def test_expected_rates_in_the_design():
     assert uneven_cells.expected(4) == 1 / 35
     assert uneven_cells.expected(8) == 321 / 6435
     assert uneven_cells.expected(16) == pytest.approx(0.05, abs=1e-7)
+
+
+def test_moving_cells_between_two_types_leaves_the_others():
+    """The unchanged areas in docs/where_plan.md must really be unchanged."""
+    plain, moved = (calibration_sizes.make_patients(np.random.default_rng(8), 30, 4000, 40.0, 0.35,
+                                                    moved=m) for m in (0.0, 0.6))
+    one, two = ([b[:, a].sum() / b.sum() for a in where_runs.AREAS] for b in (plain, moved))
+    assert two[0] > one[0] + 0.1 and two[1] < one[1] - 0.1
+    assert abs(two[2] - one[2]) < 0.01 and abs(two[3] - one[3]) < 0.01
+    assert not (np.sum(where_runs.AREAS, axis=0) > 1).any()  # the areas do not overlap
+
+
+def test_testing_each_grid_cell_alone_is_the_same_method_without_the_adjustment():
+    rng = np.random.default_rng(9)
+    blocks, is_b = where_runs.make(rng, (4, 6), (300, 300), "high")
+    adjusted = where_runs.where(blocks, is_b, 2.0, n_perm=999, seed=3)["p"].min()
+    assert where_runs.alone(blocks, is_b, 3) <= adjusted
+
+
+def test_right_rates_of_the_where_runs():
+    assert where_runs.right_rate(4, 4) == 1 / 35
+    assert where_runs.right_rate(6, 18) == pytest.approx(0.05, abs=1e-5)

@@ -39,6 +39,33 @@ def shuffled_t(smooth, totals, labels):
     return 0.5 * np.abs(d, out=d).sum(axis=1)
 
 
+def check_input(blocks, is_b, stratum):
+    """Return the arguments of compare() as arrays, or stop with a clear error."""
+    blocks = np.asarray(blocks, dtype=np.float64)
+    if blocks.ndim != 3:
+        raise ValueError("blocks must have shape (samples, y, x)")
+    if not np.isfinite(blocks).all() or (blocks < 0).any():
+        raise ValueError("counts must be finite and not negative")
+    is_b = np.asarray(is_b, dtype=bool)
+    stratum = np.zeros(len(is_b)) if stratum is None else np.asarray(stratum)
+    if is_b.shape != (len(blocks),) or stratum.size != len(blocks):
+        raise ValueError("is_b and stratum must have one value per sample")
+    return blocks, is_b, stratum
+
+
+def shuffled_labels(is_b, stratum, n_perm, seed):
+    """Return n_perm rows of labels, each with the labels swapped inside the strata.
+
+    All shuffles are drawn at once, so the batch size cannot change a result.
+    """
+    rng = np.random.default_rng(seed)
+    labels = np.tile(is_b, (n_perm, 1))
+    for value in np.unique(stratum):
+        members = np.flatnonzero(stratum == value)
+        labels[:, members] = rng.permuted(labels[:, members], axis=1)
+    return labels
+
+
 def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
             threads=1, equal_weight=False):
     """Test if two groups of samples have different maps, by shuffling whole samples.
@@ -61,28 +88,14 @@ def compare(blocks, is_b, sigma, stratum=None, n_perm=999, seed=0, batch=64,
     overlap). "p" is the share of shuffles with a t at least as large, where the real labels
     count as one shuffle. "diff" is the map of group B minus the map of group A.
     """
-    blocks = np.asarray(blocks, dtype=np.float64)
-    if blocks.ndim != 3:
-        raise ValueError("blocks must have shape (samples, y, x)")
-    if not np.isfinite(blocks).all() or (blocks < 0).any():
-        raise ValueError("counts must be finite and not negative")
-    is_b = np.asarray(is_b, dtype=bool)
-    stratum = np.zeros(len(is_b)) if stratum is None else np.asarray(stratum)
-    if is_b.shape != (len(blocks),) or stratum.size != len(blocks):
-        raise ValueError("is_b and stratum must have one value per sample")
+    blocks, is_b, stratum = check_input(blocks, is_b, stratum)
     if equal_weight:
         points = blocks.sum(axis=(1, 2), keepdims=True)
         if not points.all():
             raise ValueError(f"equal_weight needs points in every sample, but "
                              f"{(points == 0).sum()} samples are empty")
         blocks = blocks / points
-    rng = np.random.default_rng(seed)
-
-    # Draw every shuffle first, so batch size cannot change the result.
-    labels = np.tile(is_b, (n_perm, 1))
-    for value in np.unique(stratum):
-        members = np.flatnonzero(stratum == value)
-        labels[:, members] = rng.permuted(labels[:, members], axis=1)
+    labels = shuffled_labels(is_b, stratum, n_perm, seed)
 
     b, a = (np.tensordot(group[None].astype(np.float64), blocks, axes=1) for group in (is_b, ~is_b))
     observed = (density(b, sigma) - density(a, sigma))[0]

@@ -24,6 +24,10 @@ def draw(result):
     fig.colorbar(im, ax=axes[1], label="share of points")
     lim = np.abs(result["diff"]).max() or 1
     im = axes[2].imshow(result["diff"], cmap="RdBu_r", vmin=-lim, vmax=lim, **look)
+    if result["marked"].any():
+        look.pop("aspect")
+        axes[2].contour(result["marked"].astype(float), levels=[0.5], colors="black",
+                        linewidths=1.3, **look)
     axes[2].set_title(f"{result['groups'][1]} minus {result['groups'][0]}")
     fig.colorbar(im, ax=axes[2], label="difference")
     return fig
@@ -49,6 +53,11 @@ def show(data, equal_weight):
     fig = draw(result)
     st.pyplot(fig)
     plt.close(fig)
+    if result["marked"].any():
+        st.write("Outlined areas differ more than chance shuffling would explain, checked for the "
+                 "whole map at once.")
+    else:
+        st.write("No area is outlined. This does not mean that the groups are the same.")
     st.caption("p comes from random shuffles, so it can land slightly beside the lowest possible "
                "value. The grid covers the range of all points together.")
 

@@ -15,6 +15,7 @@ nav:
   - Usage: own_data.md
   - The method: method.md
   - All results: results.md
+  - Where do the groups differ: where.md
   - Other methods and calibration: comparison_results.md
   - Uneven cell numbers: uneven_cells_results.md
   - Large cohort: large_cohort_results.md
@@ -28,3 +29,4 @@ nav:
       - Comparison and calibration: comparison.md
       - Uneven cell numbers: uneven_cells.md
       - Large cohort: large_cohort.md
+      - Where do the groups differ: where_plan.md

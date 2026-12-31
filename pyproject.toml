@@ -1,6 +1,6 @@
 [project]
 name = "samegrid"
-version = "0.9.0"
+version = "0.10.0"
 description = "Compare two groups on a single-cell or other 2D map by shuffling whole patients, not cells"
 readme = "README.md"
 license = "MIT"

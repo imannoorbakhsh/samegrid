@@ -7,6 +7,7 @@ import numpy as np
 from samegrid.blocks import lowest_p, points_to_blocks
 from samegrid.core import compare, density
 from samegrid.design import check_design
+from samegrid.where import where
 
 NEEDED = ("x", "y", "sample", "group")
 SIGMA, SHAPE, N_PERM, SEED, ALPHA = 2.0, (48, 48), 9999, 7, 0.05
@@ -92,7 +93,8 @@ def analyse(columns, n_perm=N_PERM, equal_weight=False):
     """Compare the two groups of a table from read_csv(). Returns a dict for the page.
 
     The grid, smoothing and seed are fixed, so nobody can try settings until p is low.
-    equal_weight is as in compare(), and also holds for the two maps.
+    equal_weight is as in compare(), and also holds for the two maps. "marked" is true for
+    the grid cells where the groups differ, from where().
     """
     x, y = columns["x"], columns["y"]
     bounds = pooled_bounds(x, y)
@@ -101,6 +103,7 @@ def analyse(columns, n_perm=N_PERM, equal_weight=False):
     r = compare(blocks, is_b, SIGMA, stratum=stratum, n_perm=n_perm, seed=SEED,
                 equal_weight=equal_weight)
     design = check_design(blocks, is_b, stratum)
+    p_map = where(blocks, is_b, SIGMA, stratum=stratum, n_perm=n_perm, seed=SEED)["p"]
     if equal_weight:
         blocks = blocks / blocks.sum(axis=(1, 2), keepdims=True)
     low = lowest_p(is_b, stratum, n_perm)
@@ -111,4 +114,4 @@ def analyse(columns, n_perm=N_PERM, equal_weight=False):
             "map_b": density(blocks[is_b].sum(axis=0), SIGMA),
             "diff": r["diff"], "t": r["t"], "p": r["p"], "lowest_p": low,
             "sentence": sentence(r["p"], low), "warning": warning(low, n_a, n_b),
-            "design": design}
+            "design": design, "marked": p_map <= ALPHA}

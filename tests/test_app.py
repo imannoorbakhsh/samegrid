@@ -59,6 +59,15 @@ def test_design_and_equal_weight_are_on_the_page(app):
     assert not app.exception and app.metric[0].label == "p"
 
 
+def test_outlines_have_one_plain_sentence(app):
+    upload(app, EXAMPLE)
+    assert any("Outlined areas differ more than chance" in m.value for m in app.markdown)
+    lines = EXAMPLE.decode().splitlines()
+    few = [line for line in lines[1:] if line.split(",")[2][-1] in "12"]
+    upload(app, "\n".join([lines[0], *few]).encode())
+    assert any("No area is outlined" in m.value for m in app.markdown)
+
+
 def test_bad_file_shows_a_message_and_no_result(app):
     upload(app, b"a,b\n1,2\n")
     assert "Missing columns" in app.error[0].value and not app.metric

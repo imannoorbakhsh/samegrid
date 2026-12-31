@@ -43,6 +43,10 @@ def design_warnings(blocks, is_b, stratum=None):
                    "points per sample as the other group. The p-value can then be wrong in both "
                    "directions. Consider equal_weight=True, and decide before you see p. (Limit: "
                    "2 times, the smallest difference with wrong rates in results/uneven/check.md)")
+        if len(groups[0]) != len(groups[1]):
+            out[-1] += (" Equal weights were only right for groups of the same size. With 6 "
+                        "against 18 samples and few points in the small group, they still gave "
+                        "far too many false alarms (results/where/extra.md)")
 
     low, smallest = lowest_p(is_b, stratum), min(len(g) for g in groups)
     if low > ALPHA:

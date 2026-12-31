@@ -34,6 +34,13 @@ def test_equal_weight_reaches_the_test_and_the_maps():
     np.testing.assert_allclose(equal["map_b"] - equal["map_a"], equal["diff"], atol=1e-12)
 
 
+def test_marked_grid_cells_are_those_of_where():
+    r = analyse(read_csv(EXAMPLE.read_bytes()), n_perm=999)
+    assert r["marked"].any() and not r["marked"].all()
+    assert np.abs(r["diff"])[r["marked"]].min() > np.median(np.abs(r["diff"]))
+    assert not analyse(read_csv(made_up(3, 3, shift=5)), n_perm=999)["marked"].any()
+
+
 def test_too_few_samples_never_claims_a_difference():
     r = analyse(read_csv(made_up(3, 3, shift=5)), n_perm=999)  # a huge change
     assert r["lowest_p"] == pytest.approx(0.1)

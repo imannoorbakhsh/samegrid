@@ -70,6 +70,13 @@ def test_uneven_totals(many, warned):
         assert "results/uneven/check.md" in text
 
 
+def test_equal_weights_are_not_promised_for_groups_of_different_size():
+    blocks, is_b = np.ones((24, 2, 2)), np.arange(24) >= 6
+    blocks[is_b] *= 10
+    assert "still gave far too many false alarms" in design_warnings(blocks, is_b)[0]
+    assert "still gave" not in design_warnings(blocks[:12], is_b[:12])[0]
+
+
 def test_uneven_numbers_inside_both_groups_do_not_warn():
     """Only a difference between the groups gave wrong rates in results/uneven/check.md."""
     blocks = np.ones((16, 2, 2)) * np.tile([1, 10], 8)[:, None, None]

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The page may only connect to its own site and to the places that Python comes from. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'self' blob: data: https://cdn.jsdelivr.net https://pypi.org https://files.pythonhosted.org"
+    />
+    <title>samegrid in your browser</title>
+    <meta name="description" content="Compare two groups on a 2D map by shuffling whole patients. Runs in the browser." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css" />
+    <style>
+      html, body { height: 100%; }
+      body { margin: 0; display: flex; flex-direction: column; font-family: system-ui, sans-serif; }
+      #note { padding: 0.6rem 1rem; background: #eef2f8; color: #1f2937; font-size: 0.95rem; }
+      #note p { margin: 0.15rem 0; }
+      #note a { color: #1d4ed8; }
+      #root { position: relative; flex: 1; overflow: hidden; } /* the app fills what is left */
+    </style>
+  </head>
+  <body>
+    <div id="note">
+      <p><strong>Runs in your browser. Your file is not uploaded.</strong> Not reviewed for clinical data.</p>
+      <p>Loading takes about half a minute, because the page starts Python first.</p>
+      <p><a href="../">Documentation</a> · <a href="https://github.com/imannoorbakhsh/samegrid">Code</a></p>
+    </div>
+    <div id="root"></div>
+    <script type="module">
+      import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
+
+      // The files of the package itself, as they are in the repository. There is no second copy.
+      const modules = ["__init__", "app", "blocks", "core", "design", "table", "where"];
+      const files = Object.fromEntries(
+        modules.map((m) => [`src/samegrid/${m}.py`, { url: `../src/samegrid/${m}.py` }]),
+      );
+      files["examples/example.csv"] = { url: "../examples/example.csv" };
+      // Starts the same app.py that "streamlit run" starts, with the example switched on.
+      files["start.py"] = `
+import os, runpy, sys
+home = os.path.dirname(os.path.abspath(__file__))
+if home + "/src" not in sys.path:
+    sys.path.insert(0, home + "/src")
+os.environ["SAMEGRID_SHOW_EXAMPLE"] = "1"
+runpy.run_path(home + "/src/samegrid/app.py", run_name="__main__")
+`;
+      mount(
+        {
+          entrypoint: "start.py",
+          files,
+          // This stlite version brings Streamlit 1.69.0 and Pyodide 314.0.8 with Python 3.14,
+          // which fix the versions of all other packages. The last two come from PyPI.
+          requirements: [
+            "numpy==2.4.6",
+            "scipy==1.18.0",
+            "matplotlib==3.10.8",
+            "itsdangerous==2.2.0",
+            "python-multipart==0.0.37",
+          ],
+          streamlitConfig: {
+            "browser.gatherUsageStats": false,
+            "client.toolbarMode": "viewer",
+            "server.maxUploadSize": 50,
+          },
+        },
+        document.getElementById("root"),
+      );
+    </script>
+  </body>
+</html>

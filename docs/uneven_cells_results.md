@@ -103,6 +103,8 @@ It gives the same result as dividing by hand with `blocks / blocks.sum(axis=(1, 
 
 This changes the question a little: every patient then counts the same, and not every cell. Only 200 against 2000 cells was tested, on made-up data. The option is off by default.
 
+*Added on 31 December 2026:* these runs only had groups of the same size. With 6 against 18 patients, and 200 cells in the small group against 2000 in the large one, equal weights still gave [27% false alarms](where.md#when-nothing-changed) when patients were alike. No workaround was tested for that.
+
 ## The Kang cells
 
 Cells per patient after leaving out doublets, with patients numbered as in the result files:

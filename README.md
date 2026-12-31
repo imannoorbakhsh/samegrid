@@ -70,6 +70,12 @@ If you don't write code, there is a small app for CSV files. It runs on your own
 uv run --extra app streamlit run src/samegrid/app.py
 ```
 
+## Where do they differ?
+
+![Made-up example: outlines around the area that grows and the area that shrinks](figures/where_example.png)
+
+`where(blocks, is_b, sigma=2.0, stratum=stratum)` marks the areas of the map where the groups differ. In this made-up example, one cell type grows and one shrinks, and both are outlined. Every spot is compared with the largest chance difference anywhere on the map, so looking at the whole map at once does not add false alarms. This is a known method (Westfall and Young, 1993). It often misses changes in small groups, and no outline does not mean no difference. [How often it is right](docs/where.md).
+
 ## Results
 
 ![Lupus study: map of the controls, cases minus controls, false alarms, and how often the difference is found](figures/large_cohort.png)
@@ -87,7 +93,7 @@ The figure shows a public lupus study with 261 people and about 1 million cells 
 
 ## Limits
 
-- **Uneven cell numbers:** if one group has far more cells per patient, the p-value can be wrong. `check_design` warns you, and `compare(..., equal_weight=True)` fixed it in all 6 settings tested.
+- **Uneven cell numbers:** if one group has far more cells per patient, the p-value can be wrong. `check_design` warns you, and `compare(..., equal_weight=True)` fixed it in all 6 settings tested with groups of the same size. With 6 against 18 patients and few cells in the small group it did not.
 - **Few patients:** with 3 against 3, p can never reach 0.05. With 4 against 4, only large changes are found.
 - **Cause:** it says that groups differ, not why. In the lupus study, treatment could explain the difference as well as the disease.
 - **Batch effects** are not handled, and all patients must be on the same map.

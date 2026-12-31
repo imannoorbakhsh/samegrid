@@ -24,7 +24,7 @@ from samegrid.summarise import wilson
 from samegrid.where import where
 
 ALPHA, SIGMA, N_PERM, RUNS, RADIUS = 0.05, cal.SIGMA, 999, 1000, 6
-SEED_NULL, SEED_MOVED, SEED_COHORT = 80, 81, 82
+SEED_NULL, SEED_MOVED, SEED_COHORT, SEED_AGAIN, SEED_UNEVEN = 80, 81, 82, 83, 84
 SIZES = ((4, 4), (8, 8), (16, 16), (6, 18))
 NULL = [*((n, (500, 500)) for n in SIZES), *((n, (200, 2000)) for n in SIZES)]
 MOVED = [*((n, (500, 500)) for n in SIZES), ((8, 8), (200, 2000))]
@@ -150,6 +150,36 @@ def tables():
         f"`where()` in {only_map / total:.1%} and only `compare()` in {only_compare / total:.1%}."])
 
 
+def extra_run(job):
+    """where(), compare() and compare() with equal weights on one dataset without a change."""
+    sizes, cells, variation, seq = job
+    rng = np.random.default_rng(seq)
+    blocks, is_b = make(rng, sizes, cells, variation)
+    seed = int(rng.integers(2**31))
+    return (*sizes, *cells, variation, where(blocks, is_b, SIGMA, n_perm=N_PERM,
+                                             seed=seed)["p"].min(),
+            *(compare(blocks, is_b, SIGMA, n_perm=N_PERM, seed=seed, equal_weight=w)["p"]
+              for w in (False, True)))
+
+
+def extra(workers):
+    """Not in the plan. Added after two settings with 6 against 18 patients failed."""
+    again = jobs([((6, 18), (500, 500), "low")], SEED_AGAIN, 20 * RUNS)
+    uneven = jobs([((6, 18), c, v) for c, v in product(((200, 2000), (2000, 200)), cal.VARIATION)],
+                  SEED_UNEVEN, RUNS)
+    with ProcessPoolExecutor(workers) as pool:
+        write("extra.csv", ["group_a", "group_b", "cells_a", "cells_b", "variation", "lowest_p",
+                            "p_compare", "p_compare_equal_weight"],
+              pool.map(extra_run, again + uneven, chunksize=16))
+    lines = ["| Patients | Cells per patient | Variation | Runs | where() | compare() "
+             "| compare(), equal weights |", "|---|---|---|---|---|---|---|"]
+    for (a, b, ca, cb, v), x in read("extra.csv", 5).items():
+        cells = "500 each" if ca == cb else f"{ca} against {cb}"
+        lines.append(f"| {a} vs {b} | {cells} | {v} | {len(x):,} | "
+                     + " | ".join(text(x[:, i] <= ALPHA) for i in range(3)) + " |")
+    save("extra.md", lines)
+
+
 def example(out):
     """A made-up example for the documentation, with the outlines."""
     import matplotlib
@@ -216,6 +246,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--runs", type=int, default=RUNS)
     ap.add_argument("--cohort", action="store_true")
+    ap.add_argument("--extra", action="store_true")
     ap.add_argument("--tables-only", action="store_true")
     args = ap.parse_args()
     if os.environ.get("OPENBLAS_NUM_THREADS") != "1":
@@ -223,6 +254,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if args.cohort:
         return cohort(Path("figures/where_cohort.png"))
+    if args.extra:
+        return extra(args.workers)
     if not args.tables_only:
         null = [(n, c, v) for (n, c), v in product(NULL, cal.VARIATION)]
         moved = [(n, c, v, m) for (n, c), v, m in product(MOVED, cal.VARIATION, SHARES)]

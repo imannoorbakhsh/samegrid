@@ -2,6 +2,18 @@
 
 Taken from the git history. Versions 0.1.0 to 0.3.0 are from 23 December 2026.
 
+## 0.9.0
+
+31 December 2026
+
+The results of `compare()` are the same as before.
+
+- `where()` gives one p-value per grid cell, adjusted for the whole map (max-T, Westfall and Young). The plan was committed before the runs.
+- It gave the right false alarm rate in 14 of 16 settings. It fails with 6 against 18 patients when the small group has few cells. The other miss was bad luck: the rate was right in 20,000 new runs.
+- **New limit of `compare()`:** in that same setting, `equal_weight=True` still gives 27% false alarms. `check_design()` now says so when the groups have different sizes.
+- The app outlines the areas that differ.
+- An exploratory run on the lupus cohort.
+
 ## 0.8.1
 
 30 December 2026
